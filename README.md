@@ -4,7 +4,7 @@ A static practice tracker for Monica's NVIDIA interview prep. It shows what is l
 
 **Live site:** https://thepurpleclub.github.io/leetcode-journey/
 
-![LeetCode Journey dashboard with three tracked problems and Valid Sudoku next up](assets/screenshot.png)
+![LeetCode Journey dashboard with an activity heatmap, three tracked problems, and Valid Sudoku next up](assets/screenshot.png)
 
 ## Add or update a problem
 
@@ -33,7 +33,7 @@ To mark one solved, change that same line: set `"status"` to `"Solved"` and add 
 | `source.name` | yes | Where the problem came from |
 | `source.url` | yes | Link to that list |
 
-`Solved` counts toward the solve rate, the difficulty chart, and the streak. The streak is consecutive days with at least one solve, ending today, or yesterday if today has none yet. Sections with nothing to show (for example Recently solved, while nothing is solved) stay hidden.
+`Solved` counts toward the solve rate, the difficulty chart, and the solving streak. That streak is consecutive days with at least one solve, ending today, or yesterday if today has none yet. The activity graph counts a day you added a problem, and counts a solve twice as much. Its current and longest streaks are consecutive days you added or solved something. Sections with nothing to show (for example Recently solved, while nothing is solved) stay hidden.
 
 Commit the file to `main`. GitHub Actions publishes the site. There is no build step.
 
