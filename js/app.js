@@ -1,4 +1,4 @@
-import { formatDate, plural, prepareProblems, safeHttpUrl, summarize } from "./stats.js";
+import { activityCalendar, formatDate, plural, prepareProblems, safeHttpUrl, summarize } from "./stats.js";
 
 const app = document.getElementById("app");
 
@@ -92,7 +92,7 @@ function table(problems, options) {
   ]);
 }
 
-function difficultyChart(rows, pixelWidth) {
+function difficultyChart(rows, pixelWidth, animate) {
   const ns = "http://www.w3.org/2000/svg";
   const width = Math.max(260, Math.round(pixelWidth));
   const height = 228;
@@ -104,7 +104,7 @@ function difficultyChart(rows, pixelWidth) {
 
   const svg = document.createElementNS(ns, "svg");
   svg.setAttribute("viewBox", "0 0 " + width + " " + height);
-  svg.setAttribute("class", "chart");
+  svg.setAttribute("class", animate ? "chart animate" : "chart");
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-label", "Tracked versus solved by difficulty. " + rows.map((row) => {
     return row.label + ": " + row.tracked + " tracked, " + row.solved + " solved";
@@ -156,6 +156,7 @@ function difficultyChart(rows, pixelWidth) {
         rect.setAttribute("height", String(h));
         rect.setAttribute("rx", "5");
         rect.setAttribute("class", bar.className);
+        rect.style.animationDelay = (index * 90) + "ms";
         svg.append(rect);
       }
       const value = document.createElementNS(ns, "text");
@@ -180,11 +181,14 @@ function difficultyChart(rows, pixelWidth) {
 function difficultyChartHost(rows) {
   const host = el("div", { class: "chart-host" });
   let drawn = 0;
+  let animated = false;
   const draw = () => {
     const width = host.clientWidth;
     if (!width || Math.abs(width - drawn) < 2) return;
     drawn = width;
-    host.replaceChildren(difficultyChart(rows, width));
+    const animate = !animated && !prefersReducedMotion();
+    animated = true;
+    host.replaceChildren(difficultyChart(rows, width, animate));
   };
   if (typeof ResizeObserver === "function") {
     new ResizeObserver(draw).observe(host);
@@ -203,29 +207,64 @@ function legend() {
 
 function topicRows(topics) {
   const max = Math.max(1, ...topics.map((topic) => topic.tracked));
-  return el("ul", { class: "topics" }, topics.map((topic) => {
+  return el("ul", { class: "topics" }, topics.map((topic, index) => {
     const width = Math.max(6, Math.round((topic.tracked / max) * 100));
     return el("li", { class: "topic" }, [
       el("span", { class: "topic-label", text: topic.label }),
       el("span", { class: "topic-track", "aria-hidden": "true" }, [
-        el("span", { class: "topic-fill", style: "width: " + width + "%" }),
+        el("span", { class: "topic-fill", style: "--i: " + index + "; width: " + width + "%" }),
       ]),
       el("span", { class: "topic-meta", text: plural(topic.tracked, "problem", "problems") + " · " + topic.solved + " solved" }),
     ]);
   }));
 }
 
-function metric(value, label, detail) {
-  const children = [
-    el("p", { class: "metric-value", text: value }),
-    el("p", { class: "metric-label", text: label }),
-  ];
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function countText(kind, value) {
+  if (kind === "percent") return value + "%";
+  if (kind === "days") return plural(value, "day", "days");
+  return String(value);
+}
+
+function metric(value, label, detail, count) {
+  const shown = count && !prefersReducedMotion() ? countText(count.kind, 0) : value;
+  const valueEl = el("p", { class: "metric-value", text: shown });
+  if (count) {
+    valueEl.dataset.countTo = String(count.to);
+    valueEl.dataset.countKind = count.kind;
+    valueEl.dataset.countFinal = value;
+  }
+  const children = [valueEl, el("p", { class: "metric-label", text: label })];
   if (detail) children.push(el("p", { class: "metric-detail", text: detail }));
-  const card = el("div", { class: "metric" }, children);
+  const card = el("div", { class: label === "Solved" ? "metric metric-solved" : "metric" }, children);
   if (label === "Solving streak") {
     card.title = "Consecutive days with at least one solve, ending today or yesterday.";
   }
   return card;
+}
+
+function animateCounts(root) {
+  const nodes = [...root.querySelectorAll("[data-count-to]")];
+  if (!nodes.length || prefersReducedMotion()) {
+    for (const node of nodes) node.textContent = node.dataset.countFinal;
+    return;
+  }
+  const started = performance.now();
+  const duration = 720;
+  const step = (now) => {
+    const progress = Math.min(1, (now - started) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    for (const node of nodes) {
+      const target = Number(node.dataset.countTo);
+      node.textContent = countText(node.dataset.countKind, Math.round(target * eased));
+    }
+    if (progress < 1) requestAnimationFrame(step);
+    else for (const node of nodes) node.textContent = node.dataset.countFinal;
+  };
+  requestAnimationFrame(step);
 }
 
 function sourceCard(source) {
@@ -260,12 +299,15 @@ function renderDashboard(problems, warnings) {
     el("h2", { text: "Progress" }),
     el("p", { class: "lead", text: summary.lead }),
     el("div", { class: "metrics" }, [
-      metric(String(summary.tracked), "Problems tracked"),
-      metric(String(summary.solved), "Solved"),
-      metric(summary.rate + "%", "Solve rate"),
-      metric(plural(summary.streak, "day", "days"), "Solving streak", summary.streakDetail),
+      metric(String(summary.tracked), "Problems tracked", "", { to: summary.tracked, kind: "number" }),
+      metric(String(summary.solved), "Solved", "", { to: summary.solved, kind: "number" }),
+      metric(summary.rate + "%", "Solve rate", "", { to: summary.rate, kind: "percent" }),
+      metric(plural(summary.streak, "day", "days"), "Solving streak", summary.streakDetail, { to: summary.streak, kind: "days" }),
     ]),
   ]));
+
+  const calendar = activityCalendar(problems);
+  if (calendar.hasActivity) blocks.push(activitySection(calendar));
 
   if (summary.next) {
     const href = safeHttpUrl(summary.next.url);
@@ -339,6 +381,104 @@ function renderDashboard(problems, warnings) {
   }
 
   app.replaceChildren(...blocks);
+  const scroller = app.querySelector(".heat-scroll");
+  if (scroller) requestAnimationFrame(() => { scroller.scrollLeft = scroller.scrollWidth; });
+  animateCounts(app);
+}
+
+const DOW_LABELS = ["", "Mon", "", "Wed", "", "Fri", ""];
+let heatTip = null;
+
+function heatTooltip() {
+  if (!heatTip) {
+    heatTip = el("div", { class: "heat-tip", role: "tooltip" });
+    heatTip.hidden = true;
+    document.body.append(heatTip);
+  }
+  return heatTip;
+}
+
+function showHeatTip(cell) {
+  const tip = heatTooltip();
+  tip.replaceChildren(
+    el("p", { class: "heat-tip-date", text: cell.dataset.date }),
+    el("p", { class: "heat-tip-detail", text: cell.dataset.detail }),
+  );
+  tip.hidden = false;
+  const rect = cell.getBoundingClientRect();
+  const tipRect = tip.getBoundingClientRect();
+  const left = Math.max(8, Math.min(rect.left + rect.width / 2 - tipRect.width / 2, window.innerWidth - tipRect.width - 8));
+  let top = rect.top - tipRect.height - 10;
+  if (top < 8) top = rect.bottom + 10;
+  tip.style.left = left + "px";
+  tip.style.top = top + "px";
+}
+
+function hideHeatTip() {
+  if (heatTip) heatTip.hidden = true;
+}
+
+function heatCell(day, weekIndex) {
+  const active = day.active;
+  const node = el(active ? "button" : "span", {
+    class: "heat-cell",
+    "data-level": String(day.level),
+    "data-date": day.label,
+    "data-detail": day.detail,
+    style: "--d: " + weekIndex,
+  });
+  if (active) {
+    node.type = "button";
+    node.setAttribute("aria-label", day.label + ". " + day.detail);
+  }
+  node.addEventListener("pointerenter", () => showHeatTip(node));
+  node.addEventListener("pointerleave", hideHeatTip);
+  node.addEventListener("focus", () => showHeatTip(node));
+  node.addEventListener("blur", hideHeatTip);
+  return node;
+}
+
+function activitySection(calendar) {
+  const months = el("div", { class: "heat-months", "aria-hidden": "true" }, calendar.months.map((label) => (
+    el("span", { class: label ? "heat-month" : "heat-month-slot", text: label })
+  )));
+  const dows = el("div", { class: "heat-dows", "aria-hidden": "true" }, DOW_LABELS.map((label) => el("span", { text: label })));
+  const weeks = el("div", { class: "heat-weeks" }, calendar.weeks.map((days, index) => (
+    el("div", { class: "heat-week" }, days.map((day) => heatCell(day, index)))
+  )));
+  const graph = el("div", { class: "heat-scroll" }, [
+    months,
+    el("div", { class: "heat-body" }, [dows, weeks]),
+  ]);
+  graph.addEventListener("scroll", hideHeatTip);
+
+  const scale = el("div", { class: "heat-scale", "aria-hidden": "true" }, [
+    el("span", { text: "Less" }),
+    el("span", { class: "heat-cell", "data-level": "0" }),
+    el("span", { class: "heat-cell", "data-level": "1" }),
+    el("span", { class: "heat-cell", "data-level": "2" }),
+    el("span", { class: "heat-cell", "data-level": "3" }),
+    el("span", { class: "heat-cell", "data-level": "4" }),
+    el("span", { text: "More" }),
+  ]);
+
+  const streaks = el("div", { class: "heat-streaks" }, [
+    metric(plural(calendar.currentStreak, "day", "days"), "Current streak", "Added or solved", { to: calendar.currentStreak, kind: "days" }),
+    metric(plural(calendar.longestStreak, "day", "days"), "Longest streak", "Added or solved", { to: calendar.longestStreak, kind: "days" }),
+  ]);
+
+  return el("section", { class: "panel panel-pad block heat-panel" }, [
+    el("div", { class: "heat-layout" }, [
+      el("div", { class: "heat-main" }, [
+        el("h2", { text: "Activity" }),
+        el("p", { class: "sr-only", text: calendar.summary }),
+        el("p", { class: "heat-note", text: "One square per day. Adding a problem lights it up; solving one counts double." }),
+        graph,
+        scale,
+      ]),
+      streaks,
+    ]),
+  ]);
 }
 
 function renderMessage(title, message) {

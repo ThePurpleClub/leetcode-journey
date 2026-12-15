@@ -1,6 +1,10 @@
 const DIFFICULTIES = ["Easy", "Medium", "Hard"];
 const STATUSES = ["Added", "Attempted", "Solved", "Revisit"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const ADDED_WEIGHT = 1;
+const SOLVED_WEIGHT = 2;
+const CALENDAR_DAYS = 26 * 7;
 
 function canonical(value, allowed, fallback) {
   const found = allowed.find((item) => item.toLowerCase() === String(value ?? "").trim().toLowerCase());
@@ -34,6 +38,46 @@ function dayNumber(iso) {
 
 function todayNumber(now) {
   return Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+}
+
+function isoFromDay(day) {
+  const date = new Date(day * 86400000);
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const dateNum = String(date.getUTCDate()).padStart(2, "0");
+  return date.getUTCFullYear() + "-" + month + "-" + dateNum;
+}
+
+function weekdayOf(day) {
+  return new Date(day * 86400000).getUTCDay();
+}
+
+function nameList(items) {
+  const names = items.map((item) => item.title);
+  if (names.length <= 1) return names[0] || "";
+  if (names.length === 2) return names[0] + " and " + names[1];
+  return names.slice(0, -1).join(", ") + ", and " + names[names.length - 1];
+}
+
+function levelFor(weight, max) {
+  if (weight <= 0 || max <= 0) return 0;
+  const ratio = weight / max;
+  if (ratio <= 0.25) return 1;
+  if (ratio <= 0.5) return 2;
+  if (ratio <= 0.75) return 3;
+  return 4;
+}
+
+function describeActivity(added, solved) {
+  const solvedNumbers = new Set(solved.map((item) => item.number));
+  const both = added.filter((item) => solvedNumbers.has(item.number));
+  const bothNumbers = new Set(both.map((item) => item.number));
+  const addedOnly = added.filter((item) => !bothNumbers.has(item.number));
+  const solvedOnly = solved.filter((item) => !bothNumbers.has(item.number));
+  const parts = [];
+  if (both.length) parts.push(nameList(both) + " added and solved");
+  if (addedOnly.length) parts.push(nameList(addedOnly) + " added");
+  if (solvedOnly.length) parts.push(nameList(solvedOnly) + " solved");
+  return parts.join(". ");
 }
 
 function minutesOf(value) {
@@ -77,6 +121,122 @@ export function prepareProblems(raw) {
     });
   });
   return { problems, warnings };
+}
+
+function activityDays(problems, now = new Date()) {
+  const today = todayNumber(now);
+  const byDay = new Map();
+  const touch = (day) => {
+    if (day == null || day > today) return null;
+    let entry = byDay.get(day);
+    if (!entry) {
+      entry = { added: [], solved: [] };
+      byDay.set(day, entry);
+    }
+    return entry;
+  };
+  for (const problem of problems) {
+    const added = touch(dayNumber(problem.dateAdded));
+    if (added) added.added.push({ number: problem.number, title: problem.title });
+    if (problem.status !== "Solved") continue;
+    const solved = touch(dayNumber(problem.dateSolved));
+    if (solved) solved.solved.push({ number: problem.number, title: problem.title });
+  }
+  return { today, byDay };
+}
+
+export function activityStreaks(problems, now = new Date()) {
+  const { today, byDay } = activityDays(problems, now);
+  const days = new Set(byDay.keys());
+  let cursor = days.has(today) ? today : today - 1;
+  let current = 0;
+  while (days.has(cursor)) {
+    current += 1;
+    cursor -= 1;
+  }
+  const sorted = [...days].sort((a, b) => a - b);
+  let longest = 0;
+  let run = 0;
+  let previous = null;
+  for (const day of sorted) {
+    run = previous != null && day === previous + 1 ? run + 1 : 1;
+    if (run > longest) longest = run;
+    previous = day;
+  }
+  return { current, longest };
+}
+
+export function activityCalendar(problems, now = new Date()) {
+  const { today, byDay } = activityDays(problems, now);
+  const streaks = activityStreaks(problems, now);
+  let earliest = null;
+  for (const day of byDay.keys()) {
+    if (earliest == null || day < earliest) earliest = day;
+  }
+  let start = today - (CALENDAR_DAYS - 1);
+  start -= weekdayOf(start);
+  if (earliest != null) {
+    const earliestSunday = earliest - weekdayOf(earliest);
+    if (earliestSunday < start) start = earliestSunday;
+  }
+
+  const weeks = [];
+  for (let weekStart = start; weekStart <= today; weekStart += 7) {
+    const days = [];
+    for (let offset = 0; offset < 7; offset += 1) {
+      const day = weekStart + offset;
+      if (day > today) break;
+      const entry = byDay.get(day) || { added: [], solved: [] };
+      const weight = entry.added.length * ADDED_WEIGHT + entry.solved.length * SOLVED_WEIGHT;
+      const date = new Date(day * 86400000);
+      const detail = weight === 0 ? "No problems added or solved" : describeActivity(entry.added, entry.solved);
+      days.push({
+        iso: isoFromDay(day),
+        label: WEEKDAYS[date.getUTCDay()] + ", " + formatDate(isoFromDay(day)),
+        month: date.getUTCMonth(),
+        dayOfMonth: date.getUTCDate(),
+        weight,
+        detail,
+        active: weight > 0,
+      });
+    }
+    if (days.length) weeks.push(days);
+  }
+
+  let max = 0;
+  for (const week of weeks) {
+    for (const day of week) if (day.weight > max) max = day.weight;
+  }
+  for (const week of weeks) {
+    for (const day of week) day.level = levelFor(day.weight, max);
+  }
+
+  const months = weeks.map((days, index) => {
+    const firstOfMonth = days.find((day) => day.dayOfMonth === 1);
+    if (index === 0 || firstOfMonth) {
+      const named = firstOfMonth || days[0];
+      return MONTHS[named.month];
+    }
+    return "";
+  });
+
+  const activeDays = [];
+  for (const week of weeks) {
+    for (const day of week) if (day.active) activeDays.push(day.label + ": " + day.detail);
+  }
+  const range = formatDate(isoFromDay(start)) + " to " + formatDate(isoFromDay(today));
+  const summary = activeDays.length
+    ? "Activity from " + range + ". " + activeDays.join(". ") + "."
+    : "Activity from " + range + ". No problems added or solved in this range.";
+
+  return {
+    weeks,
+    months,
+    summary,
+    currentStreak: streaks.current,
+    longestStreak: streaks.longest,
+    hasActivity: byDay.size > 0,
+  };
 }
 
 export function solvingStreak(problems, now = new Date()) {
