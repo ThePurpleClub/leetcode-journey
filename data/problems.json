@@ -1,0 +1,5 @@
+[
+  {"number": 36, "title": "Valid Sudoku", "url": "https://leetcode.com/problems/valid-sudoku/description/", "difficulty": "Medium", "topics": ["Array", "Hash Table", "Matrix"], "status": "Added", "dateAdded": "2026-11-19", "source": {"name": "CodeJeet – NVIDIA", "url": "https://codejeet.com/company/nvidia"}},
+  {"number": 1046, "title": "Last Stone Weight", "url": "https://leetcode.com/problems/last-stone-weight/", "difficulty": "Easy", "topics": ["Array", "Heap (Priority Queue)"], "status": "Added", "dateAdded": "2026-11-19", "source": {"name": "CodeJeet – NVIDIA", "url": "https://codejeet.com/company/nvidia"}},
+  {"number": 190, "title": "Reverse Bits", "url": "https://leetcode.com/problems/reverse-bits/", "difficulty": "Easy", "topics": ["Divide and Conquer", "Bit Manipulation"], "status": "Added", "dateAdded": "2026-11-20", "source": {"name": "CodeJeet – NVIDIA", "url": "https://codejeet.com/company/nvidia"}}
+]

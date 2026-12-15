@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfafd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141016" media="(prefers-color-scheme: dark)">
+  <title>LeetCode Journey</title>
+  <meta name="description" content="Practice tracker for the NVIDIA interview prep list: what is lined up, what is solved, and what is next.">
+  <link rel="canonical" href="https://thepurpleclub.github.io/leetcode-journey/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Purple Club">
+  <meta property="og:title" content="LeetCode Journey">
+  <meta property="og:description" content="Practice tracker for the NVIDIA interview prep list: what is lined up, what is solved, and what is next.">
+  <meta property="og:url" content="https://thepurpleclub.github.io/leetcode-journey/">
+  <meta property="og:image" content="https://thepurpleclub.github.io/leetcode-journey/assets/screenshot.png">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-top">
+      <div>
+        <p class="eyebrow"><a href="https://thepurpleclub.github.io/home/">The Purple Club</a></p>
+        <h1>LeetCode Journey</h1>
+        <p class="summary">Practice tracker for the NVIDIA interview prep list: what is lined up, what is solved, and what is next.</p>
+      </div>
+      <button type="button" id="theme-toggle" class="theme-toggle">Dark</button>
+    </div>
+  </header>
+  <main id="app" class="wrap">
+    <p class="loading">Loading the journey…</p>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Stats are computed from <code>data/problems.json</code>. Edit that file to add or solve a problem.</p>
+      <p><a href="https://thepurpleclub.github.io/home/">The Purple Club</a> · <a href="https://github.com/ThePurpleClub/leetcode-journey">Source on GitHub</a></p>
+    </div>
+  </footer>
+  <noscript>
+    <p class="wrap">This page reads <code>data/problems.json</code> with JavaScript. Enable JavaScript to see the tracker.</p>
+  </noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
