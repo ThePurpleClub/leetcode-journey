@@ -23,14 +23,18 @@ function ring(y, radius, segments, color, size, layer) {
 }
 
 function legRadius(t) {
-  if (t < 0.74) {
-    const u = t / 0.74;
-    const s = u * u * (3 - 2 * u);
-    return 0.96 * (1 - s) + 0.07 * s;
-  }
-  const u = (t - 0.74) / 0.26;
+  const base = 0.4;
+  const waistR = 0.055;
+  const top = 0.26;
+  const waistT = 0.8;
+  const band = 0.08;
+  if (t <= waistT - band) return base + (waistR - base) * (t / waistT);
+  if (t >= waistT + band) return waistR + (top - waistR) * ((t - waistT) / (1 - waistT));
+  const before = base + (waistR - base) * ((waistT - band) / waistT);
+  const after = waistR + (top - waistR) * (band / (1 - waistT));
+  const u = (t - (waistT - band)) / (2 * band);
   const s = u * u * (3 - 2 * u);
-  return 0.07 * (1 - s) + 0.34 * s;
+  return before + (after - before) * s;
 }
 
 function legPoint(t, angle) {
