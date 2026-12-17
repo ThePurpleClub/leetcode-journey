@@ -165,11 +165,14 @@ export function mountLamb(canvas, tip) {
   let frame = 0;
   let running = true;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let autoYaw = 0.62;
-  let mouseYaw = 0;
-  let mousePitch = -0.08;
-  let yaw = autoYaw;
-  let pitch = mousePitch;
+  let yaw = 0.62;
+  let pitch = -0.08;
+  let yawVelocity = 0;
+  let pitchVelocity = 0;
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
+  let raf = 0;
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -214,9 +217,20 @@ export function mountLamb(canvas, tip) {
   }
 
   function pose() {
-    if (!reduce) autoYaw += 0.004;
-    yaw += ((autoYaw + mouseYaw) - yaw) * 0.08;
-    pitch += (mousePitch - pitch) * 0.08;
+    if (!dragging) {
+      const coasting = Math.abs(yawVelocity) > 0.0002 || Math.abs(pitchVelocity) > 0.0002;
+      if (coasting && !reduce) {
+        yaw += yawVelocity;
+        pitch = Math.min(0.65, Math.max(-0.65, pitch + pitchVelocity));
+        yawVelocity *= 0.94;
+        pitchVelocity *= 0.9;
+        if (pitch <= -0.65 || pitch >= 0.65) pitchVelocity = 0;
+      } else if (!reduce) {
+        yaw += 0.004;
+        yawVelocity = 0;
+        pitchVelocity = 0;
+      }
+    }
     return { time: reduce ? 0 : frame / 60 };
   }
 
@@ -288,22 +302,32 @@ export function mountLamb(canvas, tip) {
     });
 
     frame += 1;
-    if (!reduce) requestAnimationFrame(draw);
   }
 
-  function pointer(event) {
+  function loop() {
+    if (!running) return;
+    draw();
+    const coasting = Math.abs(yawVelocity) > 0.0002 || Math.abs(pitchVelocity) > 0.0002;
+    if (!reduce || dragging || coasting) raf = requestAnimationFrame(loop);
+    else raf = 0;
+  }
+
+  function ensureLoop() {
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  function showTip(event) {
+    if (!tip || dragging) {
+      if (tip) tip.hidden = true;
+      return;
+    }
     const rect = canvas.getBoundingClientRect();
-    mouseYaw = ((event.clientX - rect.left) / rect.width - 0.5) * 0.7;
-    mousePitch = -0.08 + ((event.clientY - rect.top) / rect.height - 0.5) * 0.28;
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     const width = canvas.width / ratio;
     const height = canvas.height / ratio;
-    const hit = nodesAt(width, height, frame / 60, yaw, pitch).find((node) => {
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      return Math.hypot(node.x - x, node.y - y) < 14;
-    });
-    if (!tip) return;
+    const hit = nodesAt(width, height, frame / 60, yaw, pitch).find((node) => Math.hypot(node.x - x, node.y - y) < 14);
     if (!hit) {
       tip.hidden = true;
       return;
@@ -315,21 +339,71 @@ export function mountLamb(canvas, tip) {
     tip.style.top = (event.clientY - parent.top - 36) + "px";
   }
 
-  resize();
-  canvas.addEventListener("pointermove", pointer);
-  canvas.addEventListener("pointerleave", () => {
-    mouseYaw = 0;
-    mousePitch = -0.08;
+  function onDown(event) {
+    if (event.button != null && event.button !== 0) return;
+    dragging = true;
+    lastX = event.clientX;
+    lastY = event.clientY;
+    yawVelocity = 0;
+    pitchVelocity = 0;
+    canvas.setPointerCapture(event.pointerId);
+    canvas.classList.add("is-grabbing");
     if (tip) tip.hidden = true;
-  });
+    ensureLoop();
+  }
+
+  function onMove(event) {
+    if (!dragging) {
+      showTip(event);
+      return;
+    }
+    const dx = event.clientX - lastX;
+    const dy = event.clientY - lastY;
+    lastX = event.clientX;
+    lastY = event.clientY;
+    yaw += dx * 0.01;
+    const nextPitch = Math.min(0.65, Math.max(-0.65, pitch + dy * 0.005));
+    yawVelocity = dx * 0.01;
+    pitchVelocity = nextPitch - pitch;
+    pitch = nextPitch;
+    if (tip) tip.hidden = true;
+  }
+
+  function onUp(event) {
+    if (!dragging) return;
+    dragging = false;
+    canvas.classList.remove("is-grabbing");
+    if (reduce) {
+      yawVelocity = 0;
+      pitchVelocity = 0;
+    }
+    if (canvas.hasPointerCapture?.(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+    ensureLoop();
+  }
+
+  resize();
+  canvas.addEventListener("pointerdown", onDown);
+  canvas.addEventListener("pointermove", onMove);
+  canvas.addEventListener("pointerup", onUp);
+  canvas.addEventListener("pointercancel", onUp);
+  canvas.addEventListener("pointerleave", onLeave);
+  function onLeave() {
+    if (!dragging && tip) tip.hidden = true;
+  }
   window.addEventListener("resize", resize);
-  draw();
-  if (reduce) requestAnimationFrame(draw);
+  ensureLoop();
+  if (reduce) draw();
   return {
-    setProblems(next) { problems = next; if (reduce) draw(); },
+    setProblems(next) { problems = next; if (reduce && !raf) draw(); },
     destroy() {
       running = false;
-      canvas.removeEventListener("pointermove", pointer);
+      if (raf) cancelAnimationFrame(raf);
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointercancel", onUp);
+      canvas.removeEventListener("pointerleave", onLeave);
+      canvas.classList.remove("is-grabbing");
       window.removeEventListener("resize", resize);
     },
   };
