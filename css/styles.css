@@ -84,10 +84,10 @@ a { color: var(--purple); }
 h1 {
   margin: 0;
   font-family: var(--serif);
-  font-size: clamp(4.5rem, 9vw, 7.4rem);
+  font-size: clamp(3.15rem, 4.7vw, 5.15rem);
   font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 0.86;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
   color: var(--purple-deep);
 }
 h1::after {
