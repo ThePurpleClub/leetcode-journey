@@ -3,55 +3,93 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#fcfafd" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#141016" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fbf7f2">
   <title>LeetCode Journey</title>
   <meta name="description" content="Practice tracker for the NVIDIA interview prep list: what is lined up, what is solved, and what is next.">
   <link rel="canonical" href="https://thepurpleclub.github.io/leetcode-journey/">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="The Purple Club">
   <meta property="og:title" content="LeetCode Journey">
-  <meta property="og:description" content="Practice tracker for the NVIDIA interview prep list: what is lined up, what is solved, and what is next.">
+  <meta property="og:description" content="Practice tracker for the NVIDIA interview prep list.">
   <meta property="og:url" content="https://thepurpleclub.github.io/leetcode-journey/">
   <meta property="og:image" content="https://thepurpleclub.github.io/leetcode-journey/assets/screenshot.png">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Noto+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/styles.css">
-  <script>
-    try {
-      var savedTheme = localStorage.getItem("theme");
-      if (savedTheme === "light" || savedTheme === "dark") {
-        document.documentElement.setAttribute("data-theme", savedTheme);
-      }
-    } catch (e) {}
-  </script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap header-top">
-      <div>
+  <nav class="pill-nav" id="pill-nav" aria-label="Page">
+    <a href="#overview">Overview</a>
+    <a href="#journey">Journey</a>
+    <a href="#problems">Problems</a>
+    <span class="pill-badge" id="pill-badge">—</span>
+  </nav>
+
+  <div class="hero-stage">
+    <header class="hero" id="overview">
+      <div class="hero-copy">
         <p class="eyebrow"><a href="https://thepurpleclub.github.io/home/">The Purple Club</a></p>
-        <h1>LeetCode Journey</h1>
-        <p class="summary">Practice tracker for the NVIDIA interview prep list: what is lined up, what is solved, and what is next.</p>
+        <h1>Journey</h1>
+        <p class="hero-lead">Tracking the problems that build the next interview.</p>
+        <div class="hero-actions">
+          <a class="btn btn-fill" id="hero-solved" href="#problems">Loading</a>
+          <a class="btn btn-ghost" id="hero-streak" href="#journey">Streak</a>
+        </div>
       </div>
-      <button type="button" id="theme-toggle" class="theme-toggle">Dark</button>
-    </div>
-  </header>
-  <main id="app" class="wrap">
-    <p class="loading">Loading the journey…</p>
-  </main>
-  <footer class="site-footer">
-    <div class="wrap">
-      <p>Stats are computed from <code>data/problems.json</code>. Edit that file to add or solve a problem.</p>
+      <div class="hero-art">
+        <canvas id="lamb-canvas" aria-label="Point-cloud lamb with orbiting problem nodes"></canvas>
+        <div class="lamb-tip" id="lamb-tip" hidden></div>
+      </div>
+      <p class="scroll-cue">Scroll to explore</p>
+    </header>
+  </div>
+
+  <div class="sheet">
+    <section class="glance wrap" id="journey">
+      <div class="glance-head">
+        <h2>Journey at a glance</h2>
+        <div class="step-tabs" role="tablist">
+          <button type="button" class="step-tab" data-step="0" role="tab">01</button>
+          <button type="button" class="step-tab" data-step="1" role="tab">02</button>
+          <button type="button" class="step-tab" data-step="2" role="tab">03</button>
+        </div>
+      </div>
+      <div class="glance-grid">
+        <div class="glance-steps">
+          <article class="glance-step" data-step="0">
+            <p class="step-index">01</p>
+            <h3>Momentum and streak</h3>
+            <p id="step-momentum">The solve rate, the streak, and the next problem sit together here.</p>
+          </article>
+          <article class="glance-step" data-step="1">
+            <p class="step-index">02</p>
+            <h3>Difficulty and topics</h3>
+            <p>Easy problems carry most of the solves. Medium still has an open seat, and the topic bars show where the list has reached.</p>
+          </article>
+          <article class="glance-step" data-step="2">
+            <p class="step-index">03</p>
+            <h3>Activity heatmap</h3>
+            <p>Each square is a day. Adding a problem lights it once. Solving one counts double, so a busy day burns brighter.</p>
+          </article>
+        </div>
+        <div class="glance-sticky">
+          <div class="glance-card" id="glance-visual"></div>
+        </div>
+      </div>
+      <div class="glance-mobile" id="glance-mobile"></div>
+    </section>
+
+    <section class="problems wrap" id="problems">
+      <h2>All problems</h2>
+      <div id="problems-mount"></div>
+    </section>
+
+    <footer class="site-footer wrap">
+      <p>Stats are computed from <code>data/problems.json</code>.</p>
       <p><a href="https://thepurpleclub.github.io/home/">The Purple Club</a> · <a href="https://github.com/ThePurpleClub/leetcode-journey">Source on GitHub</a></p>
-    </div>
-  </footer>
-  <noscript>
-    <p class="wrap">This page reads <code>data/problems.json</code> with JavaScript. Enable JavaScript to see the tracker.</p>
-  </noscript>
+    </footer>
+  </div>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

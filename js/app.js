@@ -1,6 +1,8 @@
 import { activityCalendar, formatDate, plural, prepareProblems, safeHttpUrl, summarize } from "./stats.js";
+import { mountLamb } from "./lamb.js";
 
-const app = document.getElementById("app");
+const DOW = ["", "Mon", "", "Wed", "", "Fri", ""];
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -14,162 +16,62 @@ function el(tag, attrs = {}, children = []) {
   return node;
 }
 
-function problemLink(problem, className) {
-  const label = "#" + problem.number + " " + problem.title;
-  const href = safeHttpUrl(problem.url);
-  if (!href) return el("span", { class: className, text: label });
-  return el("a", {
-    class: className,
-    href,
-    target: "_blank",
-    rel: "noopener noreferrer",
-    text: label,
-  });
-}
-
 function pill(text, kind) {
   return el("span", { class: "pill pill-" + kind, text });
 }
 
-function problemCell(problem, showNotes) {
-  const children = [problemLink(problem, "problem-link")];
-  if (showNotes && problem.notes) children.push(el("p", { class: "problem-notes", text: problem.notes }));
-  return el("div", { class: "problem-cell" }, children);
+function problemLink(problem) {
+  const label = "#" + problem.number + " " + problem.title;
+  const href = safeHttpUrl(problem.url);
+  if (!href) return el("span", { class: "problem-link", text: label });
+  return el("a", { class: "problem-link", href, target: "_blank", rel: "noopener noreferrer", text: label });
 }
 
-function statusPill(status) {
-  const kind = ["Solved", "Attempted", "Revisit", "Added"].includes(status) ? status.toLowerCase() : "added";
-  return pill(status, kind);
-}
-
-function difficultyPill(difficulty) {
-  const known = { Easy: "easy", Medium: "medium", Hard: "hard" };
-  return pill(difficulty, known[difficulty] || "unknown");
-}
-
-function table(problems, options) {
-  const columns = options.compact
-    ? [
-        { key: "problem", label: "Problem" },
-        { key: "difficulty", label: "Difficulty" },
-        { key: "solved", label: "Solved" },
-      ]
-    : [
-        { key: "problem", label: "Problem" },
-        { key: "difficulty", label: "Difficulty" },
-        { key: "topics", label: "Topics" },
-        { key: "status", label: "Status" },
-        { key: "added", label: "Added" },
-      ];
-  if (!options.compact && options.showSolved) columns.push({ key: "solved", label: "Solved" });
-  if (!options.compact && options.showMinutes) columns.push({ key: "minutes", label: "Minutes" });
-
-  const head = el("thead", {}, [
-    el("tr", {}, columns.map((column) => el("th", { scope: "col", text: column.label }))),
-  ]);
-  const body = el("tbody", {}, problems.map((problem) => {
-    const cells = {
-      problem: problemCell(problem, !options.compact),
-      difficulty: difficultyPill(problem.difficulty),
-      topics: document.createTextNode(problem.topics.length ? problem.topics.join(", ") : "—"),
-      status: statusPill(problem.status),
-      added: document.createTextNode(formatDate(problem.dateAdded)),
-      solved: document.createTextNode(formatDate(problem.dateSolved)),
-      minutes: document.createTextNode(problem.minutes == null ? "—" : String(problem.minutes)),
-    };
-    return el("tr", {}, columns.map((column) => {
-      const cell = el("td", { "data-label": column.label });
-      if (column.key === "minutes" || column.key === "added" || column.key === "solved") cell.classList.add("num");
-      cell.append(cells[column.key]);
-      return cell;
-    }));
-  }));
-
-  return el("table", { class: "problems" }, [
-    el("caption", { class: "sr-only", text: options.caption }),
-    head,
-    body,
-  ]);
-}
-
-function difficultyChart(rows, pixelWidth, animate) {
+function difficultyChart(rows) {
   const ns = "http://www.w3.org/2000/svg";
-  const width = Math.max(260, Math.round(pixelWidth));
-  const height = 228;
-  const pad = { l: 32, r: 8, t: 22, b: 32 };
-  const ceiling = Math.max(1, ...rows.map((row) => row.tracked));
+  const width = 520;
+  const height = 210;
+  const pad = { l: 28, r: 8, t: 16, b: 28 };
+  const ceiling = Math.max(1, ...rows.map((row) => Math.max(row.tracked, row.solved)));
   const plotW = width - pad.l - pad.r;
   const plotH = height - pad.t - pad.b;
   const yOf = (value) => pad.t + plotH - (value / ceiling) * plotH;
-
   const svg = document.createElementNS(ns, "svg");
   svg.setAttribute("viewBox", "0 0 " + width + " " + height);
-  svg.setAttribute("class", animate ? "chart animate" : "chart");
+  svg.setAttribute("class", "chart");
   svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", "Tracked versus solved by difficulty. " + rows.map((row) => {
-    return row.label + ": " + row.tracked + " tracked, " + row.solved + " solved";
-  }).join(". ") + ".");
-
-  const ticks = [];
-  if (ceiling <= 6) {
-    for (let tick = 0; tick <= ceiling; tick += 1) ticks.push(tick);
-  } else {
-    const step = Math.ceil(ceiling / 4);
-    for (let tick = 0; tick <= ceiling; tick += step) ticks.push(tick);
-    if (ticks[ticks.length - 1] !== ceiling) ticks.push(ceiling);
-  }
-
-  for (const tick of ticks) {
+  svg.setAttribute("aria-label", rows.map((row) => row.label + " " + row.tracked + " tracked, " + row.solved + " solved").join(". "));
+  for (let tick = 0; tick <= ceiling; tick += 1) {
     const y = yOf(tick);
     const line = document.createElementNS(ns, "line");
-    line.setAttribute("x1", String(pad.l));
-    line.setAttribute("x2", String(width - pad.r));
-    line.setAttribute("y1", String(y));
-    line.setAttribute("y2", String(y));
-    line.setAttribute("class", tick === 0 ? "chart-axis" : "chart-grid");
+    line.setAttribute("x1", pad.l);
+    line.setAttribute("x2", width - pad.r);
+    line.setAttribute("y1", y);
+    line.setAttribute("y2", y);
+    line.setAttribute("class", "grid-line");
     svg.append(line);
-    const label = document.createElementNS(ns, "text");
-    label.setAttribute("x", String(pad.l - 8));
-    label.setAttribute("y", String(y + 4));
-    label.setAttribute("text-anchor", "end");
-    label.setAttribute("class", "chart-label");
-    label.textContent = String(tick);
-    svg.append(label);
   }
-
   const groupW = plotW / rows.length;
-  const barW = Math.min(32, Math.max(12, groupW * 0.18));
+  const barW = Math.min(28, groupW * 0.22);
   rows.forEach((row, index) => {
     const center = pad.l + groupW * index + groupW / 2;
-    const bars = [
-      { value: row.tracked, x: center - barW - 4, className: "bar-tracked" },
-      { value: row.solved, x: center + 4, className: "bar-solved" },
-    ];
-    for (const bar of bars) {
+    [{ value: row.tracked, x: center - barW - 3, cls: "bar-tracked" }, { value: row.solved, x: center + 3, cls: "bar-solved" }].forEach((bar) => {
       const y = yOf(bar.value);
       const h = Math.max(0, yOf(0) - y);
       if (h > 0) {
         const rect = document.createElementNS(ns, "rect");
-        rect.setAttribute("x", String(bar.x));
-        rect.setAttribute("y", String(y));
-        rect.setAttribute("width", String(barW));
-        rect.setAttribute("height", String(h));
+        rect.setAttribute("x", bar.x);
+        rect.setAttribute("y", y);
+        rect.setAttribute("width", barW);
+        rect.setAttribute("height", h);
         rect.setAttribute("rx", "5");
-        rect.setAttribute("class", bar.className);
-        rect.style.animationDelay = (index * 90) + "ms";
+        rect.setAttribute("class", bar.cls);
         svg.append(rect);
       }
-      const value = document.createElementNS(ns, "text");
-      value.setAttribute("x", String(bar.x + barW / 2));
-      value.setAttribute("y", String(y - 6));
-      value.setAttribute("text-anchor", "middle");
-      value.setAttribute("class", "chart-value");
-      value.textContent = String(bar.value);
-      svg.append(value);
-    }
+    });
     const name = document.createElementNS(ns, "text");
-    name.setAttribute("x", String(center));
-    name.setAttribute("y", String(height - 12));
+    name.setAttribute("x", center);
+    name.setAttribute("y", height - 8);
     name.setAttribute("text-anchor", "middle");
     name.setAttribute("class", "chart-label");
     name.textContent = row.label;
@@ -178,380 +80,238 @@ function difficultyChart(rows, pixelWidth, animate) {
   return svg;
 }
 
-function difficultyChartHost(rows) {
-  const host = el("div", { class: "chart-host" });
-  let drawn = 0;
-  let animated = false;
-  const draw = () => {
-    const width = host.clientWidth;
-    if (!width || Math.abs(width - drawn) < 2) return;
-    drawn = width;
-    const animate = !animated && !prefersReducedMotion();
-    animated = true;
-    host.replaceChildren(difficultyChart(rows, width, animate));
-  };
-  if (typeof ResizeObserver === "function") {
-    new ResizeObserver(draw).observe(host);
-  } else {
-    host.append(difficultyChart(rows, 520));
-  }
-  return host;
-}
-
-function legend() {
-  return el("ul", { class: "legend" }, [
-    el("li", {}, [el("span", { class: "swatch swatch-tracked", "aria-hidden": "true" }), document.createTextNode("Tracked")]),
-    el("li", {}, [el("span", { class: "swatch swatch-solved", "aria-hidden": "true" }), document.createTextNode("Solved")]),
-  ]);
-}
-
-function topicRows(topics) {
+function topicList(topics) {
   const max = Math.max(1, ...topics.map((topic) => topic.tracked));
-  return el("ul", { class: "topics" }, topics.map((topic, index) => {
-    const width = Math.max(6, Math.round((topic.tracked / max) * 100));
-    return el("li", { class: "topic" }, [
-      el("span", { class: "topic-label", text: topic.label }),
-      el("span", { class: "topic-track", "aria-hidden": "true" }, [
-        el("span", { class: "topic-fill", style: "--i: " + index + "; width: " + width + "%" }),
-      ]),
-      el("span", { class: "topic-meta", text: plural(topic.tracked, "problem", "problems") + " · " + topic.solved + " solved" }),
-    ]);
-  }));
-}
-
-function prefersReducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function countText(kind, value) {
-  if (kind === "percent") return value + "%";
-  if (kind === "days") return plural(value, "day", "days");
-  return String(value);
-}
-
-function metric(value, label, detail, count) {
-  const shown = count && !prefersReducedMotion() ? countText(count.kind, 0) : value;
-  const valueEl = el("p", { class: "metric-value", text: shown });
-  if (count) {
-    valueEl.dataset.countTo = String(count.to);
-    valueEl.dataset.countKind = count.kind;
-    valueEl.dataset.countFinal = value;
-  }
-  const children = [valueEl, el("p", { class: "metric-label", text: label })];
-  if (detail) children.push(el("p", { class: "metric-detail", text: detail }));
-  const card = el("div", { class: label === "Solved" ? "metric metric-solved" : "metric" }, children);
-  if (label === "Solving streak") {
-    card.title = "Consecutive days with at least one solve, ending today or yesterday.";
-  }
-  return card;
-}
-
-function animateCounts(root) {
-  const nodes = [...root.querySelectorAll("[data-count-to]")];
-  if (!nodes.length || prefersReducedMotion()) {
-    for (const node of nodes) node.textContent = node.dataset.countFinal;
-    return;
-  }
-  const started = performance.now();
-  const duration = 720;
-  const step = (now) => {
-    const progress = Math.min(1, (now - started) / duration);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    for (const node of nodes) {
-      const target = Number(node.dataset.countTo);
-      node.textContent = countText(node.dataset.countKind, Math.round(target * eased));
-    }
-    if (progress < 1) requestAnimationFrame(step);
-    else for (const node of nodes) node.textContent = node.dataset.countFinal;
-  };
-  requestAnimationFrame(step);
-}
-
-function sourceCard(source) {
-  const href = safeHttpUrl(source.url);
-  let pretty = source.url;
-  try {
-    const url = new URL(href);
-    pretty = url.host + url.pathname.replace(/\/$/, "");
-  } catch {
-    pretty = source.url;
-  }
-  const card = el("a", { class: "source-card", href: href || source.url }, [
-    el("span", { class: "source-name", text: source.name }),
-    el("span", { class: "source-url", text: pretty }),
-  ]);
-  if (href) {
-    card.target = "_blank";
-    card.rel = "noopener noreferrer";
-  }
-  return card;
-}
-
-function renderDashboard(problems, warnings) {
-  const summary = summarize(problems);
-  const blocks = [];
-
-  if (warnings.length) {
-    blocks.push(el("div", { class: "banner", role: "status" }, warnings.map((warning) => el("p", { text: warning }))));
-  }
-
-  blocks.push(el("section", { class: "block" }, [
-    el("h2", { text: "Progress" }),
-    el("p", { class: "lead", text: summary.lead }),
-    el("div", { class: "metrics" }, [
-      metric(String(summary.tracked), "Problems tracked", "", { to: summary.tracked, kind: "number" }),
-      metric(String(summary.solved), "Solved", "", { to: summary.solved, kind: "number" }),
-      metric(summary.rate + "%", "Solve rate", "", { to: summary.rate, kind: "percent" }),
-      metric(plural(summary.streak, "day", "days"), "Solving streak", summary.streakDetail, { to: summary.streak, kind: "days" }),
+  return el("ul", { class: "topics" }, topics.map((topic, index) => el("li", {}, [
+    el("span", { class: "topic-name", text: topic.label }),
+    el("span", { class: "topic-track" }, [
+      el("span", { class: "topic-fill", style: "--i:" + index + ";width:" + Math.round((topic.tracked / max) * 100) + "%" }),
     ]),
-  ]));
-
-  const calendar = activityCalendar(problems);
-  if (calendar.hasActivity) blocks.push(activitySection(calendar));
-
-  if (summary.next) {
-    const href = safeHttpUrl(summary.next.url);
-    const children = [
-      problemLink(summary.next, "callout-title"),
-      el("p", { text: summary.nextCopy }),
-    ];
-    if (href) {
-      const host = new URL(href).hostname;
-      const label = host.includes("leetcode.com") ? "Open on LeetCode" : "Open problem";
-      children.push(el("a", {
-        class: "text-link",
-        href,
-        target: "_blank",
-        rel: "noopener noreferrer",
-        text: label,
-      }));
-    }
-    blocks.push(el("section", { class: "block" }, [
-      el("h2", { text: "Next up" }),
-      el("div", { class: "callout" }, children),
-    ]));
-  }
-
-  const charts = [];
-  if (summary.byDifficulty.length) {
-    charts.push(el("section", { class: "panel panel-pad" }, [
-      el("h2", { text: "By difficulty" }),
-      legend(),
-      difficultyChartHost(summary.byDifficulty),
-    ]));
-  }
-  if (summary.topics.length) {
-    charts.push(el("section", { class: "panel panel-pad" }, [
-      el("h2", { text: "Topics covered" }),
-      topicRows(summary.topics),
-    ]));
-  }
-  if (charts.length) blocks.push(el("div", { class: "chart-grid block" }, charts));
-
-  if (summary.recent.length) {
-    blocks.push(el("section", { class: "block" }, [
-      el("h2", { text: "Recently solved" }),
-      el("div", { class: "panel panel-table" }, [
-        table(summary.recent, {
-          caption: "Five most recently solved problems",
-          compact: true,
-        }),
-      ]),
-    ]));
-  }
-
-  if (problems.length) {
-    blocks.push(el("section", { class: "block" }, [
-      el("h2", { text: "All problems" }),
-      el("div", { class: "panel panel-table" }, [
-        table(problems, {
-          caption: "All tracked problems",
-          showSolved: summary.showSolvedCol,
-          showMinutes: summary.showMinutes,
-        }),
-      ]),
-    ]));
-  }
-
-  if (summary.sources.length) {
-    blocks.push(el("section", { class: "block" }, [
-      el("h2", { text: "Source list" }),
-      el("div", { class: "source-list" }, summary.sources.map(sourceCard)),
-    ]));
-  }
-
-  app.replaceChildren(...blocks);
-  const scroller = app.querySelector(".heat-scroll");
-  if (scroller) requestAnimationFrame(() => { scroller.scrollLeft = scroller.scrollWidth; });
-  animateCounts(app);
+    el("span", { class: "topic-meta", text: topic.tracked + " · " + topic.solved + " solved" }),
+  ])));
 }
 
-const DOW_LABELS = ["", "Mon", "", "Wed", "", "Fri", ""];
-let heatTip = null;
-
-function heatTooltip() {
-  if (!heatTip) {
-    heatTip = el("div", { class: "heat-tip", role: "tooltip" });
-    heatTip.hidden = true;
-    document.body.append(heatTip);
-  }
-  return heatTip;
-}
-
-function showHeatTip(cell) {
-  const tip = heatTooltip();
-  tip.replaceChildren(
-    el("p", { class: "heat-tip-date", text: cell.dataset.date }),
-    el("p", { class: "heat-tip-detail", text: cell.dataset.detail }),
-  );
-  tip.hidden = false;
-  const rect = cell.getBoundingClientRect();
-  const tipRect = tip.getBoundingClientRect();
-  const left = Math.max(8, Math.min(rect.left + rect.width / 2 - tipRect.width / 2, window.innerWidth - tipRect.width - 8));
-  let top = rect.top - tipRect.height - 10;
-  if (top < 8) top = rect.bottom + 10;
-  tip.style.left = left + "px";
-  tip.style.top = top + "px";
-}
-
-function hideHeatTip() {
-  if (heatTip) heatTip.hidden = true;
-}
-
-function heatCell(day, weekIndex) {
-  const active = day.active;
-  const node = el(active ? "button" : "span", {
-    class: "heat-cell",
-    "data-level": String(day.level),
-    "data-date": day.label,
-    "data-detail": day.detail,
-    style: "--d: " + weekIndex,
-  });
-  if (active) {
-    node.type = "button";
-    node.setAttribute("aria-label", day.label + ". " + day.detail);
-  }
-  node.addEventListener("pointerenter", () => showHeatTip(node));
-  node.addEventListener("pointerleave", hideHeatTip);
-  node.addEventListener("focus", () => showHeatTip(node));
-  node.addEventListener("blur", hideHeatTip);
-  return node;
-}
-
-function activitySection(calendar) {
+function heatmap(calendar) {
   const months = el("div", { class: "heat-months", "aria-hidden": "true" }, calendar.months.map((label) => (
     el("span", { class: label ? "heat-month" : "heat-month-slot", text: label })
   )));
-  const dows = el("div", { class: "heat-dows", "aria-hidden": "true" }, DOW_LABELS.map((label) => el("span", { text: label })));
   const weeks = el("div", { class: "heat-weeks" }, calendar.weeks.map((days, index) => (
-    el("div", { class: "heat-week" }, days.map((day) => heatCell(day, index)))
+    el("div", { class: "heat-week" }, days.map((day) => {
+      const cell = el("span", {
+        class: "heat-cell",
+        "data-level": String(day.level),
+        style: "--d:" + index,
+        title: day.label + ". " + day.detail,
+      });
+      return cell;
+    }))
   )));
-  const graph = el("div", { class: "heat-scroll" }, [
-    months,
-    el("div", { class: "heat-body" }, [dows, weeks]),
-  ]);
-  graph.addEventListener("scroll", hideHeatTip);
+  const dows = el("div", { class: "heat-dows", "aria-hidden": "true" }, DOW.map((label) => el("span", { text: label })));
+  const scroll = el("div", { class: "heat-scroll" }, [months, el("div", { class: "heat-body" }, [dows, weeks])]);
+  scroll.setAttribute("role", "img");
+  scroll.setAttribute("aria-label", calendar.summary);
+  requestAnimationFrame(() => { scroll.scrollLeft = scroll.scrollWidth; });
+  return scroll;
+}
 
-  const scale = el("div", { class: "heat-scale", "aria-hidden": "true" }, [
-    el("span", { text: "Less" }),
-    el("span", { class: "heat-cell", "data-level": "0" }),
-    el("span", { class: "heat-cell", "data-level": "1" }),
-    el("span", { class: "heat-cell", "data-level": "2" }),
-    el("span", { class: "heat-cell", "data-level": "3" }),
-    el("span", { class: "heat-cell", "data-level": "4" }),
-    el("span", { text: "More" }),
-  ]);
+function tableRows(problems, options) {
+  return problems.map((problem) => {
+    const cells = [
+      ["Problem", problemLink(problem)],
+      ["Difficulty", pill(problem.difficulty, problem.difficulty.toLowerCase())],
+      ["Topics", document.createTextNode(problem.topics.join(", ") || "—")],
+      ["Status", pill(problem.status, problem.status.toLowerCase())],
+      ["Added", document.createTextNode(formatDate(problem.dateAdded))],
+    ];
+    if (options.showSolved) cells.push(["Solved", document.createTextNode(formatDate(problem.dateSolved))]);
+    return el("tr", {}, cells.map(([label, child]) => {
+      const td = el("td", { "data-label": label });
+      td.append(child);
+      return td;
+    }));
+  });
+}
 
-  const streaks = el("div", { class: "heat-streaks" }, [
-    metric(plural(calendar.currentStreak, "day", "days"), "Current streak", "Added or solved", { to: calendar.currentStreak, kind: "days" }),
-    metric(plural(calendar.longestStreak, "day", "days"), "Longest streak", "Added or solved", { to: calendar.longestStreak, kind: "days" }),
+function renderTable(problems, summary) {
+  const showSolved = summary.showSolvedCol;
+  const head = ["Problem", "Difficulty", "Topics", "Status", "Added"];
+  if (showSolved) head.push("Solved");
+  const body = el("tbody", {}, tableRows(problems, { showSolved }));
+  const table = el("table", { class: "problems" }, [
+    el("caption", { class: "sr-only", text: "All tracked problems" }),
+    el("thead", {}, [el("tr", {}, head.map((label) => el("th", { scope: "col", text: label })))]),
+    body,
   ]);
+  const filters = el("div", { class: "filters" }, [
+    el("input", { id: "problem-search", type: "search", placeholder: "Search problems", "aria-label": "Search problems" }),
+    el("select", { id: "problem-diff", "aria-label": "Filter by difficulty" }, ["All difficulties", "Easy", "Medium", "Hard"].map((label, index) => (
+      el("option", { value: index === 0 ? "" : label, text: label })
+    ))),
+    el("select", { id: "problem-status", "aria-label": "Filter by status" }, ["All statuses", "Added", "Attempted", "Solved", "Revisit"].map((label, index) => (
+      el("option", { value: index === 0 ? "" : label, text: label })
+    ))),
+  ]);
+  const apply = () => {
+    const query = filters.querySelector("#problem-search").value.trim().toLowerCase();
+    const difficulty = filters.querySelector("#problem-diff").value;
+    const status = filters.querySelector("#problem-status").value;
+    const matched = problems.filter((problem) => {
+      const hay = (problem.number + " " + problem.title + " " + problem.topics.join(" ")).toLowerCase();
+      if (query && !hay.includes(query)) return false;
+      if (difficulty && problem.difficulty !== difficulty) return false;
+      if (status && problem.status !== status) return false;
+      return true;
+    });
+    body.replaceChildren(...tableRows(matched, { showSolved }));
+  };
+  filters.addEventListener("input", apply);
+  filters.addEventListener("change", apply);
+  return el("div", {}, [filters, el("div", { class: "panel panel-table" }, [table])]);
+}
 
-  return el("section", { class: "panel panel-pad block heat-panel" }, [
-    el("div", { class: "heat-layout" }, [
-      el("div", { class: "heat-main" }, [
-        el("h2", { text: "Activity" }),
-        el("p", { class: "sr-only", text: calendar.summary }),
-        el("p", { class: "heat-note", text: "One square per day. Adding a problem lights it up; solving one counts double." }),
-        graph,
-        scale,
-      ]),
-      streaks,
+function gauge(rate) {
+  const ns = "http://www.w3.org/2000/svg";
+  const radius = 68;
+  const circ = 2 * Math.PI * radius;
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 180 180");
+  svg.setAttribute("class", "gauge");
+  const track = document.createElementNS(ns, "circle");
+  track.setAttribute("cx", "90");
+  track.setAttribute("cy", "90");
+  track.setAttribute("r", String(radius));
+  track.setAttribute("class", "gauge-track");
+  const arc = document.createElementNS(ns, "circle");
+  arc.setAttribute("cx", "90");
+  arc.setAttribute("cy", "90");
+  arc.setAttribute("r", String(radius));
+  arc.setAttribute("class", "gauge-arc");
+  arc.style.strokeDasharray = String(circ);
+  arc.style.strokeDashoffset = String(circ);
+  arc.dataset.offset = String(circ * (1 - rate / 100));
+  svg.append(track, arc);
+  const label = el("div", { class: "gauge-label" }, [
+    el("strong", { text: rate + "%" }),
+    el("span", { text: "solve rate" }),
+  ]);
+  return el("div", { class: "gauge-wrap" }, [svg, label]);
+}
+
+function activateGauge(root) {
+  root.querySelectorAll(".gauge-arc").forEach((arc) => {
+    arc.style.strokeDashoffset = arc.dataset.offset;
+  });
+}
+
+function render(problems) {
+  const summary = summarize(problems);
+  const calendar = activityCalendar(problems);
+  document.getElementById("hero-solved").textContent = summary.solved + " of " + summary.tracked + " solved";
+  document.getElementById("hero-streak").textContent = plural(summary.streak, "day streak", "day streak").replace("day streak", summary.streak === 1 ? "day streak" : "day streak");
+  document.getElementById("hero-streak").textContent = plural(summary.streak, "day", "days") + " streak";
+  document.getElementById("pill-badge").textContent = summary.solved + " / " + summary.tracked + " solved";
+  const momentum = document.getElementById("step-momentum");
+  if (momentum) {
+    momentum.textContent = summary.solved + " of " + summary.tracked + " problems are solved. The rate is " + summary.rate + "%, the streak is " + plural(summary.streak, "day", "days") + ", and " + (summary.next ? "#" + summary.next.number + " " + summary.next.title + " is next." : "the list is clear.");
+  }
+
+  const next = summary.next;
+  const stepOne = el("div", { class: "glance-panel", "data-panel": "0" }, [
+    gauge(summary.rate),
+    el("ul", { class: "glance-stats" }, [
+      el("li", {}, [el("strong", { text: String(summary.solved) }), el("span", { text: "Solved" })]),
+      el("li", {}, [el("strong", { text: String(summary.tracked) }), el("span", { text: "Tracked" })]),
+      el("li", {}, [el("strong", { text: plural(summary.streak, "day", "days") }), el("span", { text: "Streak" })]),
     ]),
+    next ? el("div", { class: "next-callout" }, [
+      el("p", { class: "kicker", text: "Next up" }),
+      el("p", { class: "next-title", text: "#" + next.number + " " + next.title }),
+      el("p", { text: summary.nextCopy }),
+    ]) : el("p", { text: "Every tracked problem is solved." }),
   ]);
+  const stepTwo = el("div", { class: "glance-panel", "data-panel": "1" }, [
+    el("div", { class: "legend" }, [el("span", { text: "Tracked" }), el("span", { class: "legend-solved", text: "Solved" })]),
+    difficultyChart(summary.byDifficulty),
+    topicList(summary.topics),
+  ]);
+  const stepThree = el("div", { class: "glance-panel", "data-panel": "2" }, [
+    el("p", { class: "heat-note", text: "One square a day. A solve counts double." }),
+    heatmap(calendar),
+    el("p", { class: "heat-streaks", text: "Current " + plural(calendar.currentStreak, "day", "days") + " · Longest " + plural(calendar.longestStreak, "day", "days") }),
+  ]);
+
+  const visual = document.getElementById("glance-visual");
+  visual.replaceChildren(stepOne, stepTwo, stepThree);
+  const mobile = document.getElementById("glance-mobile");
+  mobile.replaceChildren(
+    el("div", { class: "mobile-visual" }, [stepOne.cloneNode(true)]),
+    el("div", { class: "mobile-visual" }, [stepTwo.cloneNode(true)]),
+    el("div", { class: "mobile-visual" }, [stepThree.cloneNode(true)]),
+  );
+
+  document.getElementById("problems-mount").replaceChildren(renderTable(problems, summary));
+  const lamb = mountLamb(document.getElementById("lamb-canvas"), document.getElementById("lamb-tip"));
+  lamb.setProblems(problems);
+  setupScrolly();
+  setupScroll();
+  requestAnimationFrame(() => activateGauge(document));
 }
 
-function renderMessage(title, message) {
-  app.replaceChildren(el("section", { class: "panel panel-pad block" }, [
-    el("h2", { text: title }),
-    el("p", { text: message }),
-  ]));
+function setupScrolly() {
+  const steps = [...document.querySelectorAll(".glance-step")];
+  const panels = [...document.querySelectorAll("#glance-visual .glance-panel")];
+  const tabs = [...document.querySelectorAll(".step-tab")];
+  const set = (index) => {
+    panels.forEach((panel, i) => panel.classList.toggle("is-on", i === index));
+    tabs.forEach((tab, i) => {
+      tab.classList.toggle("is-on", i === index);
+      tab.setAttribute("aria-selected", i === index ? "true" : "false");
+    });
+    steps.forEach((step, i) => step.classList.toggle("is-on", i === index));
+    if (index === 0) activateGauge(document.getElementById("glance-visual"));
+  };
+  set(0);
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) set(Number(visible.target.dataset.step));
+    }, { threshold: [0.45, 0.6], rootMargin: "-20% 0px -20% 0px" });
+    steps.forEach((step) => observer.observe(step));
+  }
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const index = Number(tab.dataset.step);
+      set(index);
+      steps[index].scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    });
+  });
 }
 
-function effectiveTheme() {
-  const explicit = document.documentElement.getAttribute("data-theme");
-  if (explicit === "light" || explicit === "dark") return explicit;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
-function syncThemeButton() {
-  const button = document.getElementById("theme-toggle");
-  if (!button) return;
-  const next = effectiveTheme() === "dark" ? "light" : "dark";
-  button.textContent = next === "dark" ? "Dark" : "Light";
-  button.setAttribute("aria-label", "Switch to " + next + " mode");
-}
-
-function initTheme() {
-  const button = document.getElementById("theme-toggle");
-  syncThemeButton();
-  button?.addEventListener("click", () => {
-    const next = effectiveTheme() === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem("theme", next);
-    } catch {
-      /* private mode */
+function setupScroll() {
+  const stage = document.querySelector(".hero-stage");
+  const hero = document.querySelector(".hero");
+  const pill = document.getElementById("pill-nav");
+  const onScroll = () => {
+    const total = stage.offsetHeight - window.innerHeight;
+    const scrolled = Math.min(Math.max(-stage.getBoundingClientRect().top, 0), Math.max(total, 0));
+    const progress = total > 0 ? scrolled / total : 0;
+    if (!reduce && window.innerWidth > 860) {
+      hero.style.transform = "scale(" + (1 - progress * 0.08) + ")";
+      hero.style.opacity = String(1 - progress * 0.42);
+    } else {
+      hero.style.transform = "";
+      hero.style.opacity = "";
     }
-    syncThemeButton();
-  });
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-    if (!document.documentElement.hasAttribute("data-theme")) syncThemeButton();
-  });
+    pill.classList.toggle("is-on", window.scrollY > window.innerHeight * 0.62);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 }
 
 async function init() {
-  let response;
-  try {
-    response = await fetch("data/problems.json", { cache: "no-cache" });
-  } catch {
-    renderMessage(
-      "Couldn't load the tracker",
-      "Open this page through a web server so it can read data/problems.json. On GitHub Pages that happens automatically.",
-    );
-    return;
-  }
-  if (!response.ok) {
-    renderMessage("Couldn't load the tracker", "data/problems.json returned " + response.status + ".");
-    return;
-  }
-  let raw;
-  try {
-    raw = await response.json();
-  } catch {
-    renderMessage(
-      "Couldn't read the problem list",
-      "data/problems.json is not valid JSON. Check commas between problems, and don't leave a comma after the last one.",
-    );
-    return;
-  }
-  try {
-    const { problems, warnings } = prepareProblems(raw);
-    renderDashboard(problems, warnings);
-  } catch (error) {
-    renderMessage("Couldn't read the problem list", error instanceof Error ? error.message : "Unknown error.");
-  }
+  const response = await fetch("data/problems.json", { cache: "no-cache" });
+  const { problems } = prepareProblems(await response.json());
+  render(problems);
 }
 
-initTheme();
 init();
