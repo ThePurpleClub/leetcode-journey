@@ -1,10 +1,20 @@
-# LeetCode Journey
+# Leetcoding Journey
 
-A static practice tracker for Monica's NVIDIA interview prep. It shows what is lined up, what is solved, and what is next. Every number on the page is computed from [`data/problems.json`](data/problems.json).
+A static practice tracker for Monica's NVIDIA interview prep. The page reads [`data/problems.json`](data/problems.json) and computes every stat from that file. There is no build step.
 
 **Live site:** https://thepurpleclub.github.io/leetcode-journey/
 
-![LeetCode Journey dashboard with an activity heatmap, three tracked problems, and Valid Sudoku next up](assets/screenshot.png)
+![Leetcoding Journey hero with the Space Needle and orbiting problem nodes](assets/screenshot.png)
+
+The hero is a point-cloud Space Needle. Each tracked problem orbits the saucer: green when solved, purple when still added. Hover a node for `#number Title · Status`. Scrolling pins the hero and fades it back as the dashboard glides up, and a floating pill nav appears with links to Overview, Journey, and Problems plus a live solved count.
+
+**Journey at a glance** is a two-column scrollytelling section:
+
+1. Momentum and streak, with the solve-rate gauge and the next unsolved problem.
+2. Difficulty and topics.
+3. The activity heatmap.
+
+The full problem table sits below, with search and filters.
 
 ## Add or update a problem
 
@@ -29,13 +39,13 @@ To mark one solved, change that same line: set `"status"` to `"Solved"` and add 
 | `dateAdded` | yes | `YYYY-MM-DD` |
 | `dateSolved` | when solved | `YYYY-MM-DD` |
 | `minutes` | no | Time spent |
-| `notes` | no | Short reminder. Shown under the title, and on Next up |
+| `notes` | no | Short reminder. Shown in the Next up callout when that problem is next |
 | `source.name` | yes | Where the problem came from |
 | `source.url` | yes | Link to that list |
 
-`Solved` counts toward the solve rate, the difficulty chart, and the solving streak. That streak is consecutive days with at least one solve, ending today, or yesterday if today has none yet. The activity graph counts a day you added a problem, and counts a solve twice as much. Its current and longest streaks are consecutive days you added or solved something. Sections with nothing to show (for example Recently solved, while nothing is solved) stay hidden.
+`Solved` counts toward the solve rate, the difficulty chart, and the solving streak. That streak is consecutive days with at least one solve, ending today, or yesterday if today has none yet. The activity heatmap counts a day you added a problem, and counts a solve twice as much. Its current and longest streaks are consecutive days you added or solved something.
 
-Commit the file to `main`. GitHub Actions publishes the site. There is no build step.
+Commit the file to `main`. GitHub Actions publishes the site.
 
 ## GitHub Pages
 
