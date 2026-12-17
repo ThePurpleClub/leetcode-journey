@@ -190,19 +190,27 @@ export function mountLamb(canvas, tip) {
     };
   }
 
+  function skeletonPoint(index, time) {
+    const legs = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
+    if (index % 2 === 0) {
+      const leg = (index / 2) % 3;
+      const side = index % 4 === 0 ? 0.045 : -0.045;
+      const phase = reduce ? 0.22 + (index % 5) * 0.14 : (time * 0.16 + index * 0.21) % 2;
+      const travel = phase < 1 ? phase : 2 - phase;
+      return legPoint(travel, legs[leg] + side);
+    }
+    const high = Math.floor(index / 2) % 2 === 1;
+    const y = high ? 0.6 : 0.46;
+    const radius = high ? 0.7 : 0.8;
+    const angle = (reduce ? index * 0.9 : time * 0.35) + index * (Math.PI * 2 / Math.max(1, problems.length));
+    return { x: Math.cos(angle) * radius, y, z: Math.sin(angle) * radius };
+  }
+
   function nodesAt(width, height, time, yawNow, pitchNow) {
-    return problems.map((problem, index) => {
-      const angle = (reduce ? 0.4 : time * 0.22) + index * (Math.PI * 2 / Math.max(1, problems.length));
-      const orbit = 1.08 + (index % 2) * 0.08;
-      return {
-        problem,
-        ...project({
-          x: Math.cos(angle) * orbit,
-          y: 0.52 + Math.sin(angle * 2) * 0.06,
-          z: Math.sin(angle) * 0.28,
-        }, width, height, yawNow, pitchNow),
-      };
-    });
+    return problems.map((problem, index) => ({
+      problem,
+      ...project(skeletonPoint(index, time), width, height, yawNow, pitchNow),
+    }));
   }
 
   function pose() {
@@ -221,15 +229,6 @@ export function mountLamb(canvas, tip) {
     ctx.clearRect(0, 0, width, height);
     const { time } = pose();
     const nodes = nodesAt(width, height, time, yaw, pitch);
-
-    if (nodes.length > 1) {
-      ctx.beginPath();
-      ctx.strokeStyle = "rgba(92, 61, 120, 0.28)";
-      ctx.lineWidth = 1;
-      nodes.forEach((node, index) => (index ? ctx.lineTo(node.x, node.y) : ctx.moveTo(node.x, node.y)));
-      ctx.closePath();
-      ctx.stroke();
-    }
 
     model.lines.map((line) => {
       const points = line.points.map((point) => project(point, width, height, yaw, pitch));
