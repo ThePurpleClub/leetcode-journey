@@ -9,9 +9,11 @@ const WIRE = "70, 64, 84";
 const PURPLE = "#5c3d78";
 const SLATE = "#7c7488";
 const GOLD = "#c4a15a";
-const ASSEMBLE_MS = 1100;
 const NEEDLE_LOW = -1.32;
 const NEEDLE_HIGH = 1.46;
+const IDLE_YAW = (2.5 * Math.PI) / 180;
+const PARALLAX = (3.5 * Math.PI) / 180;
+const SWEEP_MS = 7000;
 
 function ring(y, radius, segments, color, size, layer) {
   const dots = [];
@@ -161,9 +163,17 @@ function rotate(point, yaw, pitch) {
   return { x: x1, y: point.y * cx - z1 * sx, z: point.y * sx + z1 * cx };
 }
 
-function smoothstep(value) {
+function easeOut(value) {
   const t = Math.min(1, Math.max(0, value));
-  return t * t * (3 - 2 * t);
+  return 1 - (1 - t) * (1 - t);
+}
+
+function stageAlpha(elapsed, start, end) {
+  return easeOut((elapsed - start) / (end - start));
+}
+
+function depthTone(z) {
+  return Math.min(1, Math.max(0, (z + 1.15) / 2.3));
 }
 
 export function mountLamb(canvas, tip) {
@@ -183,7 +193,12 @@ export function mountLamb(canvas, tip) {
   let lastY = 0;
   let raf = 0;
   let hoverIndex = -1;
-  let rippleAt = 0;
+  let lastTs = performance.now();
+  let parallaxYaw = 0;
+  let parallaxPitch = 0;
+  let targetParallaxYaw = 0;
+  let targetParallaxPitch = 0;
+  let pointerKind = "mouse";
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -204,15 +219,36 @@ export function mountLamb(canvas, tip) {
     };
   }
 
-  function assembleProgress() {
-    if (reduce) return 1;
-    return smoothstep((performance.now() - born) / ASSEMBLE_MS);
+  function assembly(now) {
+    if (reduce) return { legs: 1, core: 1, saucer: 1, spire: 1, nodes: 1, done: true };
+    const elapsed = now - born;
+    return {
+      legs: stageAlpha(elapsed, 0, 400),
+      core: stageAlpha(elapsed, 40, 460),
+      saucer: stageAlpha(elapsed, 300, 750),
+      spire: stageAlpha(elapsed, 480, 860),
+      nodes: stageAlpha(elapsed, 650, 950),
+      done: elapsed >= 950,
+    };
   }
 
-  function reveal(y, progress) {
-    if (progress >= 1) return 1;
-    const ceiling = NEEDLE_LOW + progress * (NEEDLE_HIGH - NEEDLE_LOW + 0.08);
-    return Math.min(1, Math.max(0, (ceiling - y) / 0.16));
+  function layerAlpha(layer, built) {
+    if (layer === 1) return built.legs;
+    if (layer === 2) return built.core;
+    if (layer === 3) return built.saucer;
+    return built.spire;
+  }
+
+  function sweepY(now) {
+    if (reduce) return null;
+    const phase = (now % SWEEP_MS) / SWEEP_MS;
+    if (phase > 0.78) return null;
+    return NEEDLE_LOW + (phase / 0.78) * (0.92 - NEEDLE_LOW);
+  }
+
+  function sweepBoost(y, band) {
+    if (band == null) return 0;
+    return Math.max(0, 1 - Math.abs(y - band) / 0.2);
   }
 
   function skeletonPoint(index, time) {
@@ -240,38 +276,55 @@ export function mountLamb(canvas, tip) {
     }));
   }
 
-  function pose() {
+  function pose(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - lastTs) / 1000));
+    lastTs = now;
     if (!dragging) {
       const coasting = Math.abs(yawVelocity) > 0.0002 || Math.abs(pitchVelocity) > 0.0002;
       if (coasting && !reduce) {
-        yaw += yawVelocity;
-        pitch = Math.min(0.65, Math.max(-0.65, pitch + pitchVelocity));
-        yawVelocity *= 0.94;
-        pitchVelocity *= 0.9;
+        yaw += yawVelocity * dt * 60;
+        pitch = Math.min(0.65, Math.max(-0.65, pitch + pitchVelocity * dt * 60));
+        const damp = Math.pow(0.94, dt * 60);
+        yawVelocity *= damp;
+        pitchVelocity *= Math.pow(0.9, dt * 60);
         if (pitch <= -0.65 || pitch >= 0.65) pitchVelocity = 0;
       } else if (!reduce) {
-        yaw += 0.004;
+        yaw += IDLE_YAW * dt;
         yawVelocity = 0;
         pitchVelocity = 0;
       }
     }
-    return { time: reduce ? 0 : frame / 60 };
+    if (!reduce) {
+      const follow = 1 - Math.pow(0.86, dt * 60);
+      parallaxYaw += (targetParallaxYaw - parallaxYaw) * follow;
+      parallaxPitch += (targetParallaxPitch - parallaxPitch) * follow;
+    } else {
+      parallaxYaw = 0;
+      parallaxPitch = 0;
+    }
+    return {
+      time: reduce ? 0 : now / 1000,
+      yaw: yaw + parallaxYaw,
+      pitch: Math.min(0.65, Math.max(-0.65, pitch + parallaxPitch)),
+    };
   }
 
-  function draw() {
+  function draw(now = performance.now()) {
     if (!running) return;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     const width = canvas.width / ratio;
     const height = canvas.height / ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    const { time } = pose();
-    const progress = assembleProgress();
-    const nodes = nodesAt(width, height, time, yaw, pitch);
+    const view = pose(now);
+    const built = assembly(now);
+    const band = sweepY(now);
+    const focus = hoverIndex >= 0 && !dragging ? 0.8 : 1;
+    const nodes = nodesAt(width, height, view.time, view.yaw, view.pitch);
 
-    const base = project({ x: 0, y: -1.32, z: 0 }, width, height, yaw, pitch);
+    const base = project({ x: 0, y: -1.32, z: 0 }, width, height, view.yaw, view.pitch);
     ctx.save();
-    ctx.globalAlpha = 0.35 + progress * 0.4;
+    ctx.globalAlpha = (0.28 + built.legs * 0.42) * focus;
     ctx.fillStyle = "rgba(61, 18, 76, 0.22)";
     ctx.beginPath();
     ctx.ellipse(base.x, base.y + 10, Math.min(width, height) * 0.16, 10, 0, 0, Math.PI * 2);
@@ -279,98 +332,115 @@ export function mountLamb(canvas, tip) {
     ctx.restore();
 
     model.lines.map((line) => {
-      const points = line.points.map((point) => project(point, width, height, yaw, pitch));
+      const points = line.points.map((point) => project(point, width, height, view.yaw, view.pitch));
       const z = points.reduce((sum, point) => sum + point.z, 0) / points.length;
       const y = line.points.reduce((sum, point) => sum + point.y, 0) / line.points.length;
-      return { points, z, alpha: reveal(y, progress) };
+      return { points, z, y, alpha: layerAlpha(line.layer, built) };
     }).sort((a, b) => a.z - b.z).forEach((line) => {
       if (line.alpha <= 0) return;
-      const fade = Math.max(0.18, Math.min(0.72, 0.34 + line.z * 0.28)) * line.alpha;
+      const tone = depthTone(line.z);
+      const boost = sweepBoost(line.y, band);
+      const alpha = (0.14 + tone * 0.7) * line.alpha * focus;
       ctx.beginPath();
       line.points.forEach((point, index) => (index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y)));
-      ctx.strokeStyle = "rgba(" + WIRE + ", " + fade + ")";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = boost > 0.04
+        ? "rgba(196, 161, 90, " + Math.min(0.92, alpha + boost * 0.38) + ")"
+        : "rgba(" + WIRE + ", " + alpha + ")";
+      ctx.lineWidth = 0.55 + tone * 0.85 + boost * 0.25;
       ctx.stroke();
     });
 
-    model.dots.map((dot) => ({ ...project(dot, width, height, yaw, pitch), color: dot.color, size: dot.size, alpha: reveal(dot.y, progress) }))
-      .sort((a, b) => a.z - b.z)
-      .forEach((dot) => {
-        if (dot.alpha <= 0) return;
-        ctx.globalAlpha = Math.max(0.35, Math.min(1, 0.55 + dot.z * 0.35)) * dot.alpha;
-        ctx.fillStyle = dot.color;
-        ctx.beginPath();
-        ctx.arc(dot.x, dot.y, dot.size, 0, Math.PI * 2);
-        ctx.fill();
-      });
+    model.dots.map((dot) => ({
+      ...project(dot, width, height, view.yaw, view.pitch),
+      color: dot.color,
+      size: dot.size,
+      modelY: dot.y,
+      alpha: layerAlpha(dot.layer, built),
+    })).sort((a, b) => a.z - b.z).forEach((dot) => {
+      if (dot.alpha <= 0) return;
+      const tone = depthTone(dot.z);
+      const boost = sweepBoost(dot.modelY, band);
+      ctx.globalAlpha = (0.22 + tone * 0.78) * dot.alpha * focus;
+      ctx.fillStyle = boost > 0.2 ? "#e7d7a4" : dot.color;
+      ctx.beginPath();
+      ctx.arc(dot.x, dot.y, dot.size * (0.7 + tone * 0.42) + boost * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+    });
     ctx.globalAlpha = 1;
 
-    if (progress > 0.35) {
-      const elevT = reduce ? 0.45 : (Math.sin(time * 0.55) + 1) / 2;
-      const elev = project({ x: 0.05, y: -1.12 + elevT * 1.4, z: 0 }, width, height, yaw, pitch);
+    if (built.core > 0.2) {
+      const elevT = reduce ? 0.45 : (Math.sin(view.time * 0.55) + 1) / 2;
+      const elevY = -1.12 + elevT * 1.4;
+      const elev = project({ x: 0.05, y: elevY, z: 0 }, width, height, view.yaw, view.pitch);
       ctx.save();
-      ctx.globalAlpha = reveal(-1.12 + elevT * 1.4, progress);
-      ctx.shadowColor = "#e7c56a";
-      ctx.shadowBlur = 8;
+      ctx.globalAlpha = built.core * focus;
       ctx.fillStyle = "#f4de9a";
       ctx.beginPath();
-      ctx.arc(elev.x, elev.y, 2.2, 0, Math.PI * 2);
+      ctx.arc(elev.x, elev.y, 2.1, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
-    if (progress > 0.82) {
-      const tipPoint = project({ x: 0, y: 1.46, z: 0 }, width, height, yaw, pitch);
+    if (built.spire > 0.2) {
+      const tipPoint = project({ x: 0, y: 1.46, z: 0 }, width, height, view.yaw, view.pitch);
       ctx.save();
-      ctx.globalAlpha = reveal(1.46, progress);
-      ctx.shadowColor = "#e7c56a";
-      ctx.shadowBlur = 12;
+      ctx.globalAlpha = built.spire * focus;
       ctx.fillStyle = "#f8e7b0";
       ctx.beginPath();
-      ctx.arc(tipPoint.x, tipPoint.y, 2.6, 0, Math.PI * 2);
+      ctx.arc(tipPoint.x, tipPoint.y, 2.4, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
+    let active = null;
     nodes.forEach((node) => {
-      const alpha = reveal(node.point.y, progress);
-      if (alpha <= 0) return;
+      if (built.nodes <= 0) return;
       const color = STATUS_COLOR[node.problem.status] || STATUS_COLOR.Added;
       const solved = node.problem.status === "Solved";
-      const pulse = !reduce && solved ? 0.72 + 0.28 * Math.sin(time * 2.1 + node.index * 0.85) : 1;
+      const boost = solved ? sweepBoost(node.point.y, band) : 0;
+      const hovered = node.index === hoverIndex && !dragging;
       ctx.save();
-      ctx.globalAlpha = alpha * pulse;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = solved ? 8 + pulse * 8 : 10;
-      ctx.fillStyle = color;
+      ctx.globalAlpha = built.nodes * (hovered ? 1 : focus);
+      ctx.fillStyle = boost > 0.15 ? "#2fbf74" : color;
       ctx.beginPath();
-      ctx.arc(node.x, node.y, solved ? 4.2 + pulse * 0.8 : 4.5, 0, Math.PI * 2);
+      ctx.arc(node.x, node.y, 4.4 + boost * 0.7, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
-
-      if (node.index === hoverIndex && !dragging) {
-        const age = reduce ? 1 : Math.min(1, (performance.now() - rippleAt) / 700);
-        ctx.save();
-        ctx.globalAlpha = (1 - age) * 0.7;
+      if (hovered) {
         ctx.strokeStyle = color;
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
-        ctx.arc(node.x, node.y, 8 + age * 16, 0, Math.PI * 2);
+        ctx.arc(node.x, node.y, 9, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.restore();
+        active = node;
       }
+      ctx.restore();
     });
+
+    if (active && tip && !tip.hidden) {
+      const canvasRect = canvas.getBoundingClientRect();
+      const tipRect = tip.getBoundingClientRect();
+      const anchorX = tipRect.left - canvasRect.left + Math.min(18, tipRect.width / 2);
+      const anchorY = tipRect.top - canvasRect.top + tipRect.height;
+      ctx.save();
+      ctx.strokeStyle = "rgba(61, 18, 76, 0.55)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(active.x, active.y);
+      ctx.lineTo(anchorX, anchorY);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     frame += 1;
   }
 
-  function loop() {
+  function loop(now) {
     if (!running) return;
-    draw();
+    draw(now);
     const coasting = Math.abs(yawVelocity) > 0.0002 || Math.abs(pitchVelocity) > 0.0002;
-    const assembling = assembleProgress() < 1;
-    const rippling = hoverIndex >= 0 && performance.now() - rippleAt < 700;
-    if (!reduce || dragging || coasting || assembling || rippling) raf = requestAnimationFrame(loop);
+    const assembling = !assembly(now).done;
+    const settling = Math.abs(targetParallaxYaw - parallaxYaw) > 0.0004 || Math.abs(targetParallaxPitch - parallaxPitch) > 0.0004;
+    if (!reduce || dragging || coasting || assembling || settling || hoverIndex >= 0) raf = requestAnimationFrame(loop);
     else raf = 0;
   }
 
@@ -385,7 +455,17 @@ export function mountLamb(canvas, tip) {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     const width = canvas.width / ratio;
     const height = canvas.height / ratio;
-    return nodesAt(width, height, frame / 60, yaw, pitch).find((node) => Math.hypot(node.x - x, node.y - y) < 14) || null;
+    return nodesAt(width, height, performance.now() / 1000, yaw + parallaxYaw, pitch + parallaxPitch)
+      .find((node) => Math.hypot(node.x - x, node.y - y) < 14) || null;
+  }
+
+  function placeTip(node) {
+    const parent = canvas.parentElement;
+    const maxLeft = Math.max(8, parent.clientWidth - tip.offsetWidth - 8);
+    const left = Math.min(maxLeft, Math.max(8, canvas.offsetLeft + node.x + 16));
+    const top = Math.max(tip.offsetHeight + 8, canvas.offsetTop + node.y - 12);
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
   }
 
   function showTip(event) {
@@ -402,7 +482,6 @@ export function mountLamb(canvas, tip) {
     }
     if (hoverIndex !== hit.index) {
       hoverIndex = hit.index;
-      rippleAt = performance.now();
       ensureLoop();
     }
     const title = document.createElement("strong");
@@ -411,14 +490,28 @@ export function mountLamb(canvas, tip) {
     meta.textContent = hit.problem.difficulty + " · " + hit.problem.status;
     tip.replaceChildren(title, meta);
     tip.hidden = false;
-    const parent = canvas.parentElement.getBoundingClientRect();
-    tip.style.left = (event.clientX - parent.left) + "px";
-    tip.style.top = (event.clientY - parent.top) + "px";
+    placeTip(hit);
+  }
+
+  function updateParallax(event) {
+    if (reduce || dragging || event.pointerType === "touch" || pointerKind === "touch") {
+      targetParallaxYaw = 0;
+      targetParallaxPitch = 0;
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+    targetParallaxYaw = Math.max(-1, Math.min(1, nx)) * PARALLAX;
+    targetParallaxPitch = Math.max(-1, Math.min(1, -ny)) * PARALLAX;
   }
 
   function onDown(event) {
     if (event.button != null && event.button !== 0) return;
+    pointerKind = event.pointerType || "mouse";
     dragging = true;
+    targetParallaxYaw = 0;
+    targetParallaxPitch = 0;
     lastX = event.clientX;
     lastY = event.clientY;
     yawVelocity = 0;
@@ -431,8 +524,11 @@ export function mountLamb(canvas, tip) {
   }
 
   function onMove(event) {
+    pointerKind = event.pointerType || pointerKind;
     if (!dragging) {
+      updateParallax(event);
       showTip(event);
+      ensureLoop();
       return;
     }
     const dx = event.clientX - lastX;
@@ -462,6 +558,9 @@ export function mountLamb(canvas, tip) {
   function onLeave() {
     if (!dragging && tip) tip.hidden = true;
     if (!dragging) hoverIndex = -1;
+    targetParallaxYaw = 0;
+    targetParallaxPitch = 0;
+    ensureLoop();
   }
 
   resize();
