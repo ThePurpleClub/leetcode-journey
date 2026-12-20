@@ -6,15 +6,16 @@ A static practice tracker for Monica's NVIDIA interview prep. The page reads [`d
 
 ![Leetcoding Journey hero with the Space Needle and orbiting problem nodes](assets/screenshot.png)
 
-The hero is a point-cloud Space Needle. Each tracked problem orbits the saucer: green when solved, purple when still added. Hover a node for `#number Title · Status`. Scrolling pins the hero and fades it back as the dashboard glides up, and a floating pill nav appears with links to Overview, Journey, and Problems plus a live solved count.
+The hero is a point-cloud Space Needle. Each tracked problem sits on the structure: green when solved, purple when still added. Hover a node for the problem number, title, difficulty, and status. Drag the needle to rotate it. A floating pill nav stays visible with links to Overview, Journey, and Problems plus a live solved count.
 
-**Journey at a glance** is a two-column scrollytelling section:
+**Journey at a glance** is a four-card grid computed from the data file:
 
-1. Momentum and streak, with the solve-rate gauge and the next unsolved problem.
-2. Difficulty and topics.
-3. The activity heatmap.
+1. Total solved, with a circular solve-rate ring.
+2. Difficulty breakdown for Easy, Medium, and Hard.
+3. The most frequent topics.
+4. The next unsolved problems, each linked to LeetCode.
 
-The full problem table sits below, with search and filters.
+An activity heatmap card sits below the grid. The full problem table follows, with search and pill filters for All, Solved, Added, Easy, Medium, and Hard.
 
 ## Add or update a problem
 

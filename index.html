@@ -31,15 +31,28 @@
       <div class="hero-copy">
         <p class="eyebrow"><a href="https://thepurpleclub.github.io/home/">The Purple Club</a></p>
         <h1>Leetcoding<br>Journey</h1>
+        <span class="gold-rule" aria-hidden="true"></span>
         <p class="hero-lead">Tracking the problems that build the next interview.</p>
         <div class="hero-actions">
-          <a class="btn btn-fill" id="hero-solved" href="#problems">Loading</a>
-          <a class="btn btn-ghost" id="hero-streak" href="#journey">Streak</a>
+          <a class="stat-pill stat-pill-primary" id="hero-solved" href="#problems">
+            <svg class="progress-ring" viewBox="0 0 36 36" aria-hidden="true">
+              <circle class="progress-track" cx="18" cy="18" r="14"></circle>
+              <circle class="progress-arc" id="hero-ring" cx="18" cy="18" r="14"></circle>
+            </svg>
+            <span id="hero-solved-text">Loading</span>
+          </a>
+          <a class="stat-pill" id="hero-streak" href="#journey">Streak</a>
         </div>
       </div>
       <div class="hero-art">
-        <canvas id="lamb-canvas" aria-label="Point-cloud Space Needle with orbiting problem nodes"></canvas>
+        <div class="needle-glow" aria-hidden="true"></div>
+        <canvas id="lamb-canvas" aria-label="Point-cloud Space Needle with problem nodes on its structure"></canvas>
+        <div class="needle-shadow" aria-hidden="true"></div>
         <div class="lamb-tip" id="lamb-tip" hidden></div>
+        <p class="node-legend">
+          <span class="legend-solved"><i></i>Solved</span>
+          <span class="legend-added"><i></i>Added</span>
+        </p>
       </div>
       <p class="scroll-cue">Scroll to explore</p>
     </header>
@@ -47,41 +60,19 @@
 
   <div class="sheet">
     <section class="glance wrap" id="journey">
-      <div class="glance-head">
+      <div class="section-head">
         <h2>Journey at a glance</h2>
-        <div class="step-tabs" role="tablist">
-          <button type="button" class="step-tab" data-step="0" role="tab">01</button>
-          <button type="button" class="step-tab" data-step="1" role="tab">02</button>
-          <button type="button" class="step-tab" data-step="2" role="tab">03</button>
-        </div>
+        <p>Every number is computed from the tracked problem list.</p>
       </div>
-      <div class="glance-grid">
-        <div class="glance-steps">
-          <article class="glance-step" data-step="0">
-            <p class="step-index">01</p>
-            <h3>Momentum and streak</h3>
-            <p id="step-momentum">The solve rate, the streak, and the next problem sit together here.</p>
-          </article>
-          <article class="glance-step" data-step="1">
-            <p class="step-index">02</p>
-            <h3>Difficulty and topics</h3>
-            <p>Easy problems carry most of the solves. Medium still has an open seat, and the topic bars show where the list has reached.</p>
-          </article>
-          <article class="glance-step" data-step="2">
-            <p class="step-index">03</p>
-            <h3>Activity heatmap</h3>
-            <p>Each square is a day. Adding a problem lights it once. Solving one counts double, so a busy day burns brighter.</p>
-          </article>
-        </div>
-        <div class="glance-sticky">
-          <div class="glance-card" id="glance-visual"></div>
-        </div>
-      </div>
-      <div class="glance-mobile" id="glance-mobile"></div>
+      <div class="bento" id="bento"></div>
+      <article class="heat-card" id="heat-card"></article>
     </section>
 
     <section class="problems wrap" id="problems">
-      <h2>All problems</h2>
+      <div class="section-head">
+        <h2>All problems</h2>
+        <p>Search the list, or filter by status and difficulty.</p>
+      </div>
       <div id="problems-mount"></div>
     </section>
 
