@@ -258,19 +258,6 @@ export function mountLamb(canvas, tip) {
     return { time: reduce ? 0 : frame / 60 };
   }
 
-  function drawAura(width, height, time, yawNow, pitchNow) {
-    const drift = reduce ? 0 : Math.sin(time * 0.35) * 10;
-    const center = project({ x: 0.04, y: 0.58, z: 0 }, width, height, yawNow, pitchNow);
-    const glow = ctx.createRadialGradient(center.x + drift, center.y - 6, 8, center.x + drift, center.y, Math.min(width, height) * 0.28);
-    glow.addColorStop(0, "rgba(176, 120, 196, 0.28)");
-    glow.addColorStop(0.55, "rgba(109, 44, 127, 0.1)");
-    glow.addColorStop(1, "rgba(109, 44, 127, 0)");
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.ellipse(center.x + drift, center.y, Math.min(width, height) * 0.28, Math.min(width, height) * 0.16, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
   function draw() {
     if (!running) return;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -281,8 +268,6 @@ export function mountLamb(canvas, tip) {
     const { time } = pose();
     const progress = assembleProgress();
     const nodes = nodesAt(width, height, time, yaw, pitch);
-
-    drawAura(width, height, time, yaw, pitch);
 
     const base = project({ x: 0, y: -1.32, z: 0 }, width, height, yaw, pitch);
     ctx.save();

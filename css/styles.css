@@ -71,7 +71,7 @@ code { font-size: 0.92em; }
   gap: 12px;
   padding: 88px 6vw 72px;
   background:
-    radial-gradient(540px 380px at 78% 42%, rgba(176, 120, 196, 0.22), transparent 70%),
+    radial-gradient(540px 380px at 78% 42%, rgba(176, 120, 196, 0.28), transparent 70%),
     linear-gradient(180deg, #fffaf4 0%, #f7f1ea 100%);
   transform-origin: center top;
 }
@@ -145,17 +145,6 @@ h1 {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   height: min(78vh, 720px);
-}
-.needle-glow {
-  position: absolute;
-  inset: 6% 4% 14%;
-  background:
-    radial-gradient(ellipse at 50% 38%, rgba(176, 120, 196, 0.42), transparent 58%),
-    radial-gradient(ellipse at 42% 62%, rgba(109, 44, 127, 0.18), transparent 64%),
-    radial-gradient(ellipse at 62% 48%, rgba(196, 161, 90, 0.12), transparent 52%);
-  filter: blur(10px);
-  pointer-events: none;
-  animation: aura-drift 10s ease-in-out infinite alternate;
 }
 #lamb-canvas { position: relative; z-index: 1; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
 #lamb-canvas.is-grabbing { cursor: grabbing; }
@@ -397,11 +386,6 @@ tbody tr:hover { background: #faf6fb; box-shadow: 0 8px 18px rgba(70, 30, 60, 0.
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes pop { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
-@keyframes aura-drift {
-  from { transform: translate3d(-8px, 6px, 0) scale(1); }
-  to { transform: translate3d(10px, -8px, 0) scale(1.04); }
-}
-
 @media (max-width: 860px) {
   .hero-stage { height: auto; }
   .hero { position: relative; height: auto; min-height: 100vh; grid-template-columns: 1fr; padding: 108px 22px 64px; }
