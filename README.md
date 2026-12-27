@@ -1,10 +1,10 @@
-# Leetcoding Journey
+# Data Structures & Algorithms Journey
 
 A static practice tracker for Monica's NVIDIA interview prep. The page reads [`data/problems.json`](data/problems.json) and computes every stat from that file. There is no build step.
 
 **Live site:** https://thepurpleclub.github.io/leetcode-journey/
 
-![Leetcoding Journey hero with the Space Needle and orbiting problem nodes](assets/screenshot.png)
+![Data Structures & Algorithms Journey hero with the Space Needle and orbiting problem nodes](assets/screenshot.png)
 
 The hero is a point-cloud Space Needle. Each tracked problem sits on the structure: green when solved, purple when still added. Hover a node for the problem number, title, difficulty, and status. Drag the needle to rotate it. A floating pill nav stays visible with links to Overview, Journey, and Problems plus a live solved count.
 
