@@ -17,8 +17,8 @@ function buildSteps(grid) {
     if (grid[r][c] !== "1" || island[r][c]) return;
     island[r][c] = count;
     add([line, 24], where
-      ? `The square ${where} is land too, so it joins island ${count}. Sink it.`
-      : "Sink this square so it is never counted again, then check its four neighbors.", r, c);
+      ? `The square ${where} is land too, so it joins island ${count}. Set it to 0.`
+      : "Sink this square by setting it to 0, then check its four neighbors.", r, c);
     sink(r + 1, c, 25, "below");
     sink(r - 1, c, 26, "above");
     sink(r, c + 1, 27, "to the right");
@@ -32,7 +32,7 @@ function buildSteps(grid) {
     add([9], `New land at row ${r}, column ${c}. That makes island number ${count}.`, r, c);
     sink(r, c, 10);
   }));
-  add([15], `Every square is checked. The answer is ${count} islands.`);
+  add([15], `Every square is 0 now. count reached ${count}, so there are ${count} islands.`);
   return steps;
 }
 
@@ -43,7 +43,8 @@ mountPlayer(buildSteps(GRID), (step) => {
     const r = Math.floor(i / GRID[0].length);
     const c = i % GRID[0].length;
     const number = step.island[r][c];
-    square.textContent = number || GRID[r][c];
+    // A sunk square holds 0, as in the solution. Its color shows which island it was part of.
+    square.textContent = number ? "0" : GRID[r][c];
     square.className = number ? "isle-" + number : GRID[r][c] === "1" ? "land" : "water";
     square.classList.toggle("is-here", r === step.r && c === step.c);
   });
