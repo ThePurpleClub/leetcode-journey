@@ -58,27 +58,42 @@ function ring(y, radius, segments, color, size, layer) {
   return { dots, line: { points, layer } };
 }
 
-function legRadius(t) {
-  const base = 0.4;
-  const waistR = 0.055;
-  const top = 0.26;
-  const waistT = 0.8;
-  const band = 0.08;
-  if (t <= waistT - band) return base + (waistR - base) * (t / waistT);
-  if (t >= waistT + band) return waistR + (top - waistR) * ((t - waistT) / (1 - waistT));
-  const before = base + (waistR - base) * ((waistT - band) / waistT);
-  const after = waistR + (top - waistR) * (band / (1 - waistT));
-  const u = (t - (waistT - band)) / (2 * band);
-  const s = u * u * (3 - 2 * u);
-  return before + (after - before) * s;
+// The outline follows the real 605 ft tower, with heights and radii given in feet.
+// The saucer and legs are drawn a little wider than life so the problem nodes have room.
+const FT = (NEEDLE_HIGH - NEEDLE_LOW) / 605;
+const SAUCER_WIDEN = 1.5;
+const SAUCER_DEEPEN = 1.2;
+const LEG_WIDEN = 1.2;
+const WAIST = 373;
+const LEG_TOP = 492;
+const HALO = { ft: 516, r: 69 };
+const DECK = { ft: 522, r: 52 };
+const LEGS = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
+
+function atHeight(ft) {
+  return NEEDLE_LOW + ft * FT;
 }
 
-function legPoint(t, angle) {
-  const radius = legRadius(t);
+function saucerLevel(level) {
+  return { y: atHeight(500 + (level.ft - 500) * SAUCER_DEEPEN), r: level.r * SAUCER_WIDEN * FT };
+}
+
+function legRadius(ft) {
+  const reach = ft < WAIST
+    ? 13 + 37 * Math.pow(1 - ft / WAIST, 1.55)
+    : 13 + 16 * Math.pow((ft - WAIST) / (LEG_TOP - WAIST), 1.6);
+  return reach * LEG_WIDEN * FT;
+}
+
+// t runs 0 to 1 up the leg. side is -1 or 1 for the two beams of each leg.
+function legPoint(t, angle, side) {
+  const ft = t * LEG_TOP;
+  const radius = legRadius(ft);
+  const gap = side * 3.6 * LEG_WIDEN * FT;
   return {
-    x: Math.cos(angle) * radius,
-    y: -1.32 + t * 1.68,
-    z: Math.sin(angle) * radius,
+    x: Math.cos(angle) * radius - Math.sin(angle) * gap,
+    y: atHeight(ft),
+    z: Math.sin(angle) * radius + Math.cos(angle) * gap,
   };
 }
 
@@ -86,15 +101,19 @@ function buildNeedle() {
   const colors = palette();
   const dots = [];
   const lines = [];
-  const legs = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
-  legs.forEach((base) => {
-    [-0.045, 0.045].forEach((offset) => {
+  const addRing = (y, radius, segments, color, size, layer) => {
+    const band = ring(y, radius, segments, color, size, layer);
+    dots.push(...band.dots);
+    lines.push(band.line);
+  };
+
+  LEGS.forEach((angle) => {
+    [-1, 1].forEach((side) => {
       const points = [];
-      for (let i = 0; i <= 28; i += 1) {
-        const t = i / 28;
-        const point = legPoint(t, base + offset);
+      for (let i = 0; i <= 32; i += 1) {
+        const point = legPoint(i / 32, angle, side);
         points.push(point);
-        const joint = i === 0 || i === 20 || i === 28;
+        const joint = i === 0 || i === 24 || i === 32;
         dots.push({
           ...point,
           color: joint ? colors.gold : colors.purple,
@@ -104,81 +123,62 @@ function buildNeedle() {
       }
       lines.push({ points, layer: 1 });
     });
-  });
-
-  for (let i = 0; i <= 22; i += 1) {
-    const y = -1.18 + (i / 22) * 1.5;
-    const radius = 0.038;
-    if (i % 4 === 0) {
-      const band = ring(y, 0.055, 12, colors.slate, 1.05, 2);
-      dots.push(...band.dots);
-      lines.push(band.line);
+    for (let i = 2; i <= 30; i += 4) {
+      lines.push({ points: [legPoint(i / 32, angle, -1), legPoint(i / 32, angle, 1)], layer: 1 });
     }
-    legs.forEach((angle) => {
-      dots.push({
-        x: Math.cos(angle) * radius,
-        y,
-        z: Math.sin(angle) * radius,
-        color: colors.slate,
-        size: 1.05,
-        layer: 2,
-      });
-    });
-  }
-  lines.push({
-    points: [{ x: 0, y: -1.2, z: 0 }, { x: 0, y: 0.36, z: 0 }],
-    layer: 2,
   });
 
-  const profile = [
-    { y: 0.34, r: 0.28, color: colors.slate },
-    { y: 0.4, r: 0.55, color: colors.purple },
-    { y: 0.46, r: 0.8, color: colors.gold },
-    { y: 0.52, r: 0.74, color: colors.slate },
-    { y: 0.6, r: 0.7, color: colors.slate },
-    { y: 0.66, r: 0.58, color: colors.purple },
-    { y: 0.72, r: 0.36, color: colors.gold },
-    { y: 0.78, r: 0.2, color: colors.slate },
-    { y: 0.84, r: 0.07, color: colors.slate },
-  ];
-  profile.forEach((level) => {
-    const band = ring(level.y, level.r, 40, level.color, level.color === colors.gold ? 1.45 : 1.15, 3);
-    dots.push(...band.dots);
-    lines.push(band.line);
+  // Elevator core.
+  const core = 7 * LEG_WIDEN * FT;
+  for (let ft = 20; ft <= 490; ft += 47) addRing(atHeight(ft), core, 12, colors.slate, 1.05, 2);
+  LEGS.forEach((angle) => {
+    const x = Math.cos(angle + Math.PI / 3) * core;
+    const z = Math.sin(angle + Math.PI / 3) * core;
+    lines.push({ points: [{ x, y: atHeight(0), z }, { x, y: atHeight(490), z }], layer: 2 });
   });
-  for (let i = 0; i < 24; i += 1) {
-    const angle = (i / 24) * Math.PI * 2;
-    lines.push({
-      points: [0.5, 0.62].map((y) => ({
-        x: Math.cos(angle) * (y < 0.56 ? 0.74 : 0.7),
-        y,
-        z: Math.sin(angle) * (y < 0.56 ? 0.74 : 0.7),
-      })),
-      layer: 3,
-    });
-  }
-  for (let i = 0; i < 12; i += 1) {
-    const angle = (i / 12) * Math.PI * 2;
-    lines.push({
-      points: [
-        { x: Math.cos(angle) * 0.2, y: 0.84, z: Math.sin(angle) * 0.2 },
-        { x: Math.cos(angle) * 0.36, y: 0.72, z: Math.sin(angle) * 0.36 },
-        { x: Math.cos(angle) * 0.8, y: 0.46, z: Math.sin(angle) * 0.8 },
-      ],
-      layer: 3,
-    });
-  }
+
+  // Low platform at the 100 ft level.
+  [96, 108].forEach((ft) => addRing(atHeight(ft), legRadius(100) * 1.12, 30, colors.slate, 1.05, 2));
+
+  // Saucer, from the underside up to the roof cap.
+  const underside = { ft: 488, r: 24 };
+  const floor = { ft: 499, r: 47 };
+  const ceiling = { ft: 510, r: 47 };
+  const roof = [{ ft: 533, r: 45 }, { ft: 542, r: 28 }, { ft: 553, r: 15 }, { ft: 560, r: 13 }];
+  [
+    [underside, colors.slate],
+    [floor, colors.purple],
+    [ceiling, colors.slate],
+    [HALO, colors.gold],
+    [{ ft: HALO.ft, r: 60 }, colors.slate],
+    [DECK, colors.slate],
+    [roof[0], colors.purple],
+    [roof[1], colors.gold],
+    [roof[2], colors.slate],
+    [roof[3], colors.gold],
+  ].forEach(([level, color]) => {
+    const { y, r } = saucerLevel(level);
+    addRing(y, r, 40, color, color === colors.gold ? 1.45 : 1.15, 3);
+  });
+  const addRibs = (count, levels) => {
+    for (let i = 0; i < count; i += 1) {
+      const angle = (i / count) * Math.PI * 2;
+      lines.push({
+        points: levels.map(saucerLevel).map(({ y, r }) => ({ x: Math.cos(angle) * r, y, z: Math.sin(angle) * r })),
+        layer: 3,
+      });
+    }
+  };
+  addRibs(24, [ceiling, HALO]);
+  addRibs(12, [underside, floor, ceiling]);
+  addRibs(12, [DECK, ...roof]);
 
   const spire = [];
-  for (let i = 0; i <= 18; i += 1) {
-    const t = i / 18;
-    const y = 0.84 + t * 0.62;
+  const spireBase = saucerLevel(roof[3]).y;
+  for (let i = 0; i <= 10; i += 1) {
+    const y = spireBase + (i / 10) * (NEEDLE_HIGH - spireBase);
     spire.push({ x: 0, y, z: 0 });
-    if (i % 6 === 0) {
-      const band = ring(y, 0.025 * (1 - t * 0.6), 8, colors.slate, 1, 4);
-      dots.push(...band.dots);
-      lines.push(band.line);
-    }
+    if (i % 5 === 0) addRing(y, 0.02 * (1 - i / 16), 8, colors.slate, 1, 4);
     dots.push({ x: 0, y, z: 0, color: colors.slate, size: 1.1, layer: 4 });
   }
   lines.push({ points: spire, layer: 4 });
@@ -251,7 +251,7 @@ export function mountLamb(canvas, tip) {
   function project(point, width, height, yawNow, pitchNow) {
     const spun = rotate(point, yawNow, pitchNow);
     const depth = 5.1 - spun.z;
-    const fit = Math.min(height * 0.34, width * 0.28);
+    const fit = Math.min(height * 0.325, width * 0.6);
     const scale = fit * (5.1 / depth);
     return {
       x: width * 0.5 + spun.x * scale,
@@ -302,7 +302,7 @@ export function mountLamb(canvas, tip) {
     }
     const phase = (now % SWEEP_MS) / SWEEP_MS;
     if (phase > 0.78) return null;
-    return NEEDLE_LOW + (phase / 0.78) * (0.92 - NEEDLE_LOW);
+    return NEEDLE_LOW + (phase / 0.78) * (1.3 - NEEDLE_LOW);
   }
 
   function sweepBoost(y, band) {
@@ -311,19 +311,21 @@ export function mountLamb(canvas, tip) {
   }
 
   function skeletonPoint(index, time) {
-    const legs = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
     if (index % 2 === 0) {
       const leg = (index / 2) % 3;
-      const side = index % 4 === 0 ? 0.045 : -0.045;
+      const side = index % 4 === 0 ? 1 : -1;
       const phase = reduce ? 0.22 + (index % 5) * 0.14 : (time * 0.16 + index * 0.21) % 2;
       const travel = phase < 1 ? phase : 2 - phase;
-      return legPoint(travel, legs[leg] + side);
+      return legPoint(travel, LEGS[leg], side);
     }
     const high = Math.floor(index / 2) % 2 === 1;
-    const y = high ? 0.6 : 0.46;
-    const radius = high ? 0.7 : 0.8;
+    const { y, r: radius } = saucerLevel(high ? DECK : HALO);
     const angle = (reduce ? index * 0.9 : time * 0.35) + index * (Math.PI * 2 / Math.max(1, problems.length));
-    return { x: Math.cos(angle) * radius, y, z: Math.sin(angle) * radius };
+    return {
+      x: Math.cos(angle) * radius,
+      y: y + (reduce ? 0 : layerLift(3, easeOut(scrollProgress))),
+      z: Math.sin(angle) * radius,
+    };
   }
 
   function nodesAt(width, height, time, yawNow, pitchNow) {
@@ -370,8 +372,9 @@ export function mountLamb(canvas, tip) {
 
   function drawGlow(width, height, view, built, colors) {
     if (!colors.dark || built.saucer <= 0) return;
-    const deck = project(lifted({ x: 0, y: 0.52, z: 0 }, 3, built.settle), width, height, view.yaw, view.pitch);
-    const glow = ctx.createRadialGradient(deck.x, deck.y, 8, deck.x, deck.y, Math.min(width, height) * 0.28);
+    const deck = project(lifted({ x: 0, y: saucerLevel(HALO).y, z: 0 }, 3, built.settle), width, height, view.yaw, view.pitch);
+    const radius = Math.min(Math.min(width, height) * 0.28, deck.y);
+    const glow = ctx.createRadialGradient(deck.x, deck.y, 8, deck.x, deck.y, radius);
     glow.addColorStop(0, "rgba(200, 255, 0, " + (0.14 + built.settle * 0.1) + ")");
     glow.addColorStop(0.45, "rgba(168, 107, 255, 0.1)");
     glow.addColorStop(1, "rgba(168, 107, 255, 0)");
@@ -379,7 +382,7 @@ export function mountLamb(canvas, tip) {
     ctx.globalAlpha = built.saucer;
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(deck.x, deck.y, Math.min(width, height) * 0.28, 0, Math.PI * 2);
+    ctx.arc(deck.x, deck.y, radius, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -400,12 +403,12 @@ export function mountLamb(canvas, tip) {
 
     drawGlow(width, height, view, built, colors);
 
-    const base = project({ x: 0, y: -1.32, z: 0 }, width, height, view.yaw, view.pitch);
+    const base = project({ x: 0, y: NEEDLE_LOW, z: 0 }, width, height, view.yaw, view.pitch);
     ctx.save();
     ctx.globalAlpha = (0.28 + built.legs * 0.42) * focus;
     ctx.fillStyle = colors.shadow;
     ctx.beginPath();
-    ctx.ellipse(base.x, base.y + 10, Math.min(width, height) * 0.16, 10, 0, 0, Math.PI * 2);
+    ctx.ellipse(base.x, base.y + 2, Math.min(width, height) * 0.16, 10, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
@@ -448,7 +451,7 @@ export function mountLamb(canvas, tip) {
 
     if (built.core > 0.2) {
       const elevT = reduce ? 0.45 : (Math.sin(view.time * 0.55) + 1) / 2;
-      const elevY = -1.12 + elevT * 1.4;
+      const elevY = -1.12 + elevT * 2;
       const elev = project({ x: 0.05, y: elevY, z: 0 }, width, height, view.yaw, view.pitch);
       ctx.save();
       ctx.globalAlpha = built.core * focus;
@@ -460,7 +463,7 @@ export function mountLamb(canvas, tip) {
     }
 
     if (built.spire > 0.2) {
-      const tipPoint = project(lifted({ x: 0, y: 1.46, z: 0 }, 4, built.settle), width, height, view.yaw, view.pitch);
+      const tipPoint = project(lifted({ x: 0, y: NEEDLE_HIGH, z: 0 }, 4, built.settle), width, height, view.yaw, view.pitch);
       ctx.save();
       ctx.globalAlpha = built.spire * focus;
       ctx.fillStyle = colors.dark ? "#a86bff" : "#f8e7b0";
