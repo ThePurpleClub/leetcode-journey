@@ -32,7 +32,7 @@ export function applyTheme(theme, persist) {
   document.documentElement.dataset.theme = next;
   document.documentElement.style.colorScheme = next;
   const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (themeColor) themeColor.setAttribute("content", next === "dark" ? "#0b1220" : "#fbf7f2");
+  if (themeColor) themeColor.setAttribute("content", next === "dark" ? "#0a0c08" : "#fbf7f2");
   const colorScheme = document.querySelector('meta[name="color-scheme"]');
   if (colorScheme) colorScheme.setAttribute("content", next);
   if (persist) {
