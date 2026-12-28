@@ -57,6 +57,11 @@
     </div>
     <p class="explain-ask">Robots stand in a full line: team A, then team B, then team C. The boss wants team C first and team A last, with each team keeping its own order. A robot can only move into an empty spot or onto a cart that holds one robot. Find the fewest moves needed.</p>
 
+    <div class="solutions" role="group" aria-label="Pick a solution">
+      <button type="button" data-solution="moves" aria-pressed="true"><b>Solution 1</b> Move the robots</button>
+      <button type="button" data-solution="formula" aria-pressed="false"><b>Solution 2</b> Use a formula</button>
+    </div>
+
     <div class="explain-grid">
       <section class="explain-card robot-show" aria-labelledby="watch-title">
         <h2 id="watch-title">Watch it run</h2>
@@ -101,6 +106,7 @@
           <text class="stage-title" x="70" y="318">moves</text>
           <text class="move-count" id="move-count" x="70" y="362">0</text>
         </svg>
+        <svg class="stage" id="formula-stage" viewBox="0 0 460 330" role="img" hidden></svg>
         <div class="values" id="values"></div>
         <p class="caption" id="caption" aria-live="polite"></p>
         <div class="controls">
@@ -115,8 +121,9 @@
 
       <section class="explain-card" aria-labelledby="answer-title">
         <h2 id="answer-title">Answer</h2>
+        <div data-answer="moves">
         <p>Put the first robot that is in the wrong spot on the cart. Now there is an empty spot. Keep asking "who belongs here?" and move that robot in, which empties another spot. When the answer is the robot on the cart, it goes home. Then look for the next robot in the wrong spot, and count every move.</p>
-        <pre class="code code-tall" tabindex="0" aria-label="Java solution"><code id="code"><span class="line">class Solution {
+        <pre class="code code-tall" tabindex="0" aria-label="Java solution 1"><code id="code"><span class="line">class Solution {
 </span><span class="line">    int sizeA, sizeB, sizeC;
 </span><span class="line">
 </span><span class="line">    public int robotDance(int m, int n, int k) {
@@ -195,6 +202,36 @@
           <div><dt>Space complexity</dt><dd>O(N)</dd></div>
         </dl>
         <p class="cost-key">N = all the robots together, m + n + k. The small n in the code is only team B.</p>
+        </div>
+        <div data-answer="formula" hidden>
+        <p>Count the moves without moving anyone. Every robot in the wrong spot moves once, and each cart trip adds 1 extra move. If teams A and C are the same size, team B stays put and each A swaps with a C in 3 moves. If not, every robot moves, and <b>gcd</b> gives the number of cart trips. The gcd of two numbers is the biggest number that divides both.</p>
+        <pre class="code" tabindex="0" aria-label="Java solution 2"><code><span class="line">class Solution {
+</span><span class="line">    public int robotDance(int m, int n, int k) {
+</span><span class="line">        if (m == k) {
+</span><span class="line">            return 3 * m;  <span class="note">// each A swaps with a C</span>
+</span><span class="line">        }
+</span><span class="line">
+</span><span class="line">        return m + n + k + gcd(m + n, n + k);
+</span><span class="line">    }
+</span><span class="line">
+</span><span class="line">    <span class="note">// Biggest number that divides both a and b</span>
+</span><span class="line">    private int gcd(int a, int b) {
+</span><span class="line">        while (b != 0) {
+</span><span class="line">            int temp = b;
+</span><span class="line">            b = a % b;
+</span><span class="line">            a = temp;
+</span><span class="line">        }
+</span><span class="line">
+</span><span class="line">        return a;
+</span><span class="line">    }
+</span><span class="line">}
+</span></code></pre>
+        <dl class="cost">
+          <div><dt>Time complexity</dt><dd>O(log N)</dd></div>
+          <div><dt>Space complexity</dt><dd>O(1)</dd></div>
+        </dl>
+        <p class="cost-key">N = all the robots together, m + n + k. The small n in the code is only team B.</p>
+        </div>
       </section>
     </div>
   </main>

@@ -191,6 +191,13 @@
 .stage .is-done .spot-name { fill: var(--team-c-text); }
 .stage .cart { fill: var(--stripe); stroke: var(--muted); stroke-width: 3; stroke-linejoin: round; }
 .stage .wheel { fill: var(--card); stroke: var(--muted); stroke-width: 4; }
+.stage[hidden] { display: none; }
+.stage .tag { fill: var(--muted); font: 600 14px var(--sans); }
+.stage .sum-number { font-size: 34px; }
+.stage .sum-sign { fill: var(--muted); font-size: 26px; }
+.stage .row-name { text-anchor: start; }
+.stage .cell { fill: var(--stripe); }
+.stage .cell.is-left { fill: var(--bit-bg); }
 .robot { transition: transform 800ms ease-in-out; }
 .robot path { fill: none; stroke: var(--team); stroke-linecap: round; stroke-linejoin: round; }
 .robot rect, .robot .tip { fill: var(--team); }
@@ -226,6 +233,13 @@
 .code .line { display: block; min-height: 1.7em; padding: 0 16px 0 12px; border-left: 4px solid transparent; transition: background 350ms; }
 .code .line.is-on { border-left-color: var(--primary-bg); background: var(--nav-hover); }
 .code .note { color: var(--muted); }
+
+.solutions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.solutions button { flex: 0 1 auto; min-height: 48px; padding: 0 20px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: 500 1rem var(--sans); cursor: pointer; }
+.solutions button b { margin-right: 6px; }
+.solutions button[aria-pressed="true"] { border-color: transparent; background: var(--primary-bg); color: var(--primary-ink); }
+[data-answer] > p { margin: 0; }
+[data-answer] > .cost-key { margin-top: 10px; color: var(--muted); font-size: 0.88rem; }
 
 .cost { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; }
 .cost div { padding: 12px 16px; border-radius: 12px; background: var(--next-bg); }

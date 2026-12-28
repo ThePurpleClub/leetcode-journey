@@ -9,9 +9,11 @@ const byId = (id) => document.getElementById(id);
 // `draw(step)` updates the picture for that problem.
 // Returns a function that swaps in another input's steps and starts from the first one.
 // It plays them right away when `play` is true, unless the visitor asked for reduced motion.
+// Pass `nextCode` when the page has a second solution to light up instead.
 export function mountPlayer(steps, draw) {
   let last = steps.length - 1;
-  const lines = [...byId("code").querySelectorAll(".line")];
+  let code = byId("code");
+  let lines = [...code.querySelectorAll(".line")];
   let index = 0;
   let speed = 0;
   let timer = 0;
@@ -39,7 +41,7 @@ export function mountPlayer(steps, draw) {
 
   // Keeps the running lines in view when the code box is shorter than the code.
   function followCode() {
-    const box = byId("code").parentElement;
+    const box = code.parentElement;
     if (box.scrollHeight <= box.clientHeight) return;
     const on = lines.filter((line) => line.classList.contains("is-on"));
     if (!on.length) return;
@@ -100,8 +102,10 @@ export function mountPlayer(steps, draw) {
   initTheme();
   show();
 
-  return (nextSteps, play = false) => {
+  return (nextSteps, play = false, nextCode = code) => {
     steps = nextSteps;
+    code = nextCode;
+    lines = [...code.querySelectorAll(".line")];
     last = steps.length - 1;
     byId("step").max = String(last);
     goTo(0);

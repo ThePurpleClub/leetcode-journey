@@ -1,26 +1,15 @@
 import { mountPlayer, svg } from "./explain-player.js";
 import { mountInput, problem, shorten } from "./explain-input.js";
+import { buildFormulaSteps, drawFormula, setFormulaScene } from "./explain-robot-formula.js";
+import { correctRobotFor, robotNames, robotNode, teamClass } from "./explain-robots.js";
 
 const MOST = 6;
 const LINE_Y = 233;
 const CART_Y = 368;
 const byId = (id) => document.getElementById(id);
 
-// Robot names in starting order: m A's, then n B's, then k C's.
-function robotNames({ m, n, k }) {
-  const team = (letter, size) => Array.from({ length: size }, (_, i) => letter + (i + 1));
-  return [...team("A", m), ...team("B", n), ...team("C", k)];
-}
-
-// Same as findCorrectRobot() in the Java: which robot belongs in this spot?
-function correctRobotFor({ m, n, k }, spot) {
-  if (spot < k) return spot + m + n;
-  if (spot < k + n) return spot - k + m;
-  return spot - k - n;
-}
-
-// Runs the Java solution and records one frame per visible move.
-// `lines` are the 1-based lines of the solution shown on the page.
+// Runs solution 1 and records one frame per visible move.
+// `lines` are the 1-based lines of that solution on the page.
 // `at[r]` is the spot robot r stands in, or "cart".
 function buildSteps(sizes) {
   const steps = [];
@@ -92,28 +81,9 @@ function buildSteps(sizes) {
   return steps;
 }
 
-const teamClass = (name) => "team-" + name[0].toLowerCase();
-
-function robotNode(name) {
-  return svg("g", { class: "robot " + teamClass(name) }, [
-    svg("g", { class: "hop" }, [
-      svg("path", { class: "wire", d: "M0 -74V-82" }),
-      svg("circle", { class: "tip", cx: 0, cy: -84, r: 4 }),
-      svg("path", { class: "arms" }),
-      svg("circle", { class: "hands", cx: -29, r: 5.5 }),
-      svg("circle", { class: "hands", cx: 29, r: 5.5 }),
-      svg("path", { class: "legs", d: "M-9 -24V-4M9 -24V-4" }),
-      svg("path", { class: "feet", d: "M-16 -2H-5M5 -2H16" }),
-      svg("rect", { x: -16, y: -76, width: 32, height: 23, rx: 7 }),
-      svg("circle", { class: "eyes", cx: -6, cy: -66, r: 3 }),
-      svg("circle", { class: "eyes", cx: 6, cy: -66, r: 3 }),
-      svg("path", { class: "mouth" }),
-      svg("rect", { x: -20, y: -51, width: 40, height: 30, rx: 7 }),
-      svg("text", { x: 0, y: -29 }, [name]),
-    ]),
-  ]);
-}
-
+// The solution on screen: "moves" (solution 1) or "formula" (solution 2).
+let solution = "moves";
+let current = null;
 let names = [];
 let wanted = [];
 let spots = [];
@@ -173,7 +143,7 @@ function setScene(sizes, answer) {
   byId("robots").replaceChildren(...robots);
 }
 
-function draw(step) {
+function drawMoves(step) {
   spots.forEach((node, spot) => {
     node.classList.toggle("is-here", spot === step.here || spot === step.empty);
     node.classList.toggle("is-empty", spot === step.empty);
@@ -216,6 +186,9 @@ function check(entry) {
   if (total > MOST) {
     return problem(`${total > 9999 ? "That is too many robots." : `That is ${total} robots.`} The stage only has room for ${MOST}.`, "Your Java can handle more, but try smaller teams here.");
   }
+  if (solution === "formula" && sizes.n === 0 && (sizes.m === 0 || sizes.k === 0)) {
+    return problem("Only one team has robots.", "Nobody has to move, but this formula doesn't cover that. Add a second team.");
+  }
   return { input: sizes };
 }
 
@@ -231,13 +204,17 @@ const buttons = [...document.querySelectorAll("[data-case]")];
 const caseEntry = (button) => entryFor(button.dataset.case.split(","));
 
 function loadSizes(sizes) {
-  const steps = buildSteps(sizes);
+  const formula = solution === "formula";
+  const steps = formula ? buildFormulaSteps(sizes) : buildSteps(sizes);
+  current = sizes;
   buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.case === `${sizes.m},${sizes.n},${sizes.k}`)));
   setScene(sizes, steps[steps.length - 1].moves);
+  if (formula) setFormulaScene(sizes);
   return steps;
 }
 
 const example = caseEntry(buttons[1]);
+const draw = (step) => (solution === "formula" ? drawFormula(step) : drawMoves(step));
 const showSteps = mountPlayer(loadSizes(check(example).input), draw);
 const load = mountInput({
   example,
@@ -245,6 +222,17 @@ const load = mountInput({
   check,
   read: () => ({ m: byId("own-m").value, n: byId("own-n").value, k: byId("own-k").value }),
   write: (entry) => { for (const letter of ["m", "n", "k"]) byId("own-" + letter).value = entry[letter]; },
-  run: (sizes, play) => showSteps(loadSizes(sizes), play),
+  run: (sizes, play) => showSteps(loadSizes(sizes), play, document.querySelector(`[data-answer="${solution}"] code`)),
 });
 buttons.forEach((button) => button.addEventListener("click", () => load(caseEntry(button))));
+
+const tabs = [...document.querySelectorAll("[data-solution]")];
+tabs.forEach((tab) => tab.addEventListener("click", () => {
+  solution = tab.dataset.solution;
+  tabs.forEach((other) => other.setAttribute("aria-pressed", String(other === tab)));
+  document.querySelectorAll("[data-answer]").forEach((answer) => { answer.hidden = answer.dataset.answer !== solution; });
+  byId("stage").toggleAttribute("hidden", solution !== "moves");
+  byId("formula-stage").toggleAttribute("hidden", solution !== "formula");
+  const entry = entryFor([current.m, current.n, current.k]);
+  load(check(entry).input ? entry : example);
+}));
