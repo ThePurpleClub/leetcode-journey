@@ -550,6 +550,9 @@ tbody tr:hover { background: var(--row-hover); box-shadow: 0 8px 18px rgba(70, 3
 [data-theme="dark"] tbody tr:hover { box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28); }
 .problem-link { color: var(--ink); font-weight: 700; text-decoration: none; }
 .problem-link:hover { color: var(--purple); }
+.has-explainer { display: inline-grid; gap: 2px; }
+.watch-tag { display: inline-flex; align-items: center; gap: 6px; color: var(--purple); font-size: 0.8rem; }
+.watch-tag::before { content: ""; border: solid transparent; border-width: 5px 0 5px 8px; border-left-color: currentColor; }
 .topic-pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .topic-pill, .pill {
   display: inline-flex;

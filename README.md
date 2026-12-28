@@ -17,6 +17,10 @@ The hero is a point-cloud Space Needle. Each tracked problem sits on the structu
 
 An activity heatmap card sits below the grid. The full problem table follows, with search and pill filters for All, Solved, Added, Easy, Medium, and Hard.
 
+## Problem explainers
+
+A problem can have its own page with the solution, its time and space complexity, and a step-by-step animation. [#287 Find the Duplicate Number](problems/287.html) is the first one. Its title in the table shows **Watch and learn** and opens that page. The page is `problems/287.html`, its animation is `js/explain-287.js`, and the shared styles are in `css/explain.css`. Notes typed on the page are saved in that browser only.
+
 ## Add or update a problem
 
 Edit `data/problems.json`. Each problem is one line. Keep the surrounding `[ ]`, put a comma between lines, and do not leave a comma after the last problem.
@@ -41,6 +45,7 @@ To mark one solved, change that same line: set `"status"` to `"Solved"` and add 
 | `dateSolved` | when solved | `YYYY-MM-DD` |
 | `minutes` | no | Time spent |
 | `notes` | no | Short reminder. Shown in the Next up callout when that problem is next |
+| `explainer` | no | Path to an explainer page in `problems/`, such as `problems/287.html` |
 | `source.name` | yes | Where the problem came from |
 | `source.url` | yes | Link to that list |
 

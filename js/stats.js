@@ -86,6 +86,12 @@ function minutesOf(value) {
   return Number.isFinite(number) ? number : null;
 }
 
+// Only pages inside this site's problems/ folder are allowed.
+function explainerPath(value) {
+  const path = String(value ?? "").trim();
+  return /^problems\/[\w-]+\.html$/.test(path) ? path : "";
+}
+
 export function prepareProblems(raw) {
   if (!Array.isArray(raw)) {
     throw new Error("data/problems.json must be a JSON array, with one problem object per line.");
@@ -114,6 +120,7 @@ export function prepareProblems(raw) {
       dateSolved: item.dateSolved ? String(item.dateSolved).trim() : "",
       minutes: minutesOf(item.minutes),
       notes: item.notes ? String(item.notes).trim() : "",
+      explainer: explainerPath(item.explainer),
       source: {
         name: source.name ? String(source.name).trim() : "",
         url: source.url ? String(source.url).trim() : "",
