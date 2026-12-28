@@ -37,7 +37,7 @@ To mark one solved, change that same line: set `"status"` to `"Solved"` and add 
 
 | Field | Required | Values |
 | --- | --- | --- |
-| `number` | yes | LeetCode problem number |
+| `number` | LeetCode only | LeetCode problem number. Leave it out for problems from other sites |
 | `title` | yes | Problem title |
 | `url` | yes | Link to the problem |
 | `difficulty` | yes | `Easy`, `Medium`, or `Hard` |

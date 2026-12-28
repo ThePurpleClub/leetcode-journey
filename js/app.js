@@ -27,7 +27,7 @@ function pill(text, kind) {
 }
 
 function problemLink(problem) {
-  const label = "#" + problem.number + " " + problem.title;
+  const label = problem.label;
   if (problem.explainer) {
     return el("a", { class: "problem-link has-explainer", href: problem.explainer }, [
       el("span", { text: label }),
@@ -289,7 +289,7 @@ function nextCard(problems) {
     el("h3", { text: "Next up" }),
     open.length ? el("ul", { class: "next-list" }, open.map((problem) => {
       const href = safeHttpUrl(problem.url);
-      const title = "#" + problem.number + " " + problem.title;
+      const title = problem.label;
       const link = href
         ? el("a", { href, target: "_blank", rel: "noopener noreferrer", text: title })
         : el("span", { text: title });

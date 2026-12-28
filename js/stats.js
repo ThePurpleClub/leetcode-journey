@@ -68,11 +68,11 @@ function levelFor(weight, max) {
 }
 
 function describeActivity(added, solved) {
-  const solvedNumbers = new Set(solved.map((item) => item.number));
-  const both = added.filter((item) => solvedNumbers.has(item.number));
-  const bothNumbers = new Set(both.map((item) => item.number));
-  const addedOnly = added.filter((item) => !bothNumbers.has(item.number));
-  const solvedOnly = solved.filter((item) => !bothNumbers.has(item.number));
+  const solvedLabels = new Set(solved.map((item) => item.label));
+  const both = added.filter((item) => solvedLabels.has(item.label));
+  const bothLabels = new Set(both.map((item) => item.label));
+  const addedOnly = added.filter((item) => !bothLabels.has(item.label));
+  const solvedOnly = solved.filter((item) => !bothLabels.has(item.label));
   const parts = [];
   if (both.length) parts.push(nameList(both) + " added and solved");
   if (addedOnly.length) parts.push(nameList(addedOnly) + " added");
@@ -104,14 +104,17 @@ export function prepareProblems(raw) {
       warnings.push(where + " is not an object and was skipped.");
       return;
     }
-    if (item.number == null || item.number === "" || !String(item.title ?? "").trim()) {
-      warnings.push(where + " is missing a number or title and was skipped.");
+    const title = String(item.title ?? "").trim();
+    if (!title) {
+      warnings.push(where + " is missing a title and was skipped.");
       return;
     }
+    const number = item.number ?? ""; // Only LeetCode problems have one.
     const source = item.source && typeof item.source === "object" ? item.source : {};
     problems.push({
-      number: item.number,
-      title: String(item.title).trim(),
+      number,
+      title,
+      label: number === "" ? title : "#" + number + " " + title,
       url: item.url ? String(item.url).trim() : "",
       difficulty: canonical(item.difficulty, DIFFICULTIES, "Unknown"),
       topics: Array.isArray(item.topics) ? item.topics.filter(Boolean).map((topic) => String(topic)) : [],
@@ -144,10 +147,10 @@ function activityDays(problems, now = new Date()) {
   };
   for (const problem of problems) {
     const added = touch(dayNumber(problem.dateAdded));
-    if (added) added.added.push({ number: problem.number, title: problem.title });
+    if (added) added.added.push({ label: problem.label, title: problem.title });
     if (problem.status !== "Solved") continue;
     const solved = touch(dayNumber(problem.dateSolved));
-    if (solved) solved.solved.push({ number: problem.number, title: problem.title });
+    if (solved) solved.solved.push({ label: problem.label, title: problem.title });
   }
   return { today, byDay };
 }

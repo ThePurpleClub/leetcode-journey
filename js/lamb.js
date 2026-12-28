@@ -573,7 +573,7 @@ export function mountLamb(canvas, tip) {
       ensureLoop();
     }
     const title = document.createElement("strong");
-    title.textContent = "#" + hit.problem.number + " " + hit.problem.title;
+    title.textContent = hit.problem.label;
     const meta = document.createElement("span");
     meta.textContent = hit.problem.difficulty + " · " + hit.problem.status;
     tip.replaceChildren(title, meta);
