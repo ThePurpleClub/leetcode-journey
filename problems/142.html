@@ -60,27 +60,33 @@
     <div class="explain-grid">
       <section class="explain-card" aria-labelledby="watch-title">
         <h2 id="watch-title">Watch it run</h2>
-        <p class="example">Input: head = [1, 2, 3, 4, 5, 6], pos = 2. Counting from 0, position 2 is node 3, so node 6 points back to node 3. Your code only gets head, not pos.</p>
-        <svg class="graph list-graph" viewBox="22 8 476 284" role="img" aria-label="Linked list 1, 2, 3, 4, 5, 6, where node 6 points back to node 3">
+        <form class="own" id="own" novalidate aria-label="Try your own list">
+          <label class="own-title" for="own-input">Try your own list</label>
+          <p id="own-help">Type up to 8 numbers with commas between them. Each one becomes a node.</p>
+          <div class="own-row">
+            <input id="own-input" type="text" autocomplete="off" spellcheck="false" value="1, 2, 3, 4, 5, 6" aria-describedby="own-help own-error">
+            <button type="submit">Run</button>
+          </div>
+          <div class="own-targets" role="group" aria-labelledby="own-targets-title">
+            <b id="own-targets-title">Where does the last node point?</b>
+            <div class="own-choices" id="own-targets"></div>
+          </div>
+          <div id="own-error" role="alert"></div>
+          <div class="own-more">
+            <button type="button" id="own-random">Pick a list for me</button>
+            <button type="button" id="own-example">Back to the example</button>
+          </div>
+        </form>
+        <p class="example" id="example">Input: head = [1, 2, 3, 4, 5, 6], pos = 2. Counting from 0, position 2 is node 3, so node 6 points back to node 3. Your code only gets head, not pos.</p>
+        <svg class="graph list-graph" id="graph" role="img">
           <defs>
             <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker>
             <marker id="arrow-slow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="head-slow" d="M0 0L10 5L0 10z"/></marker>
             <marker id="arrow-fast" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="head-fast" d="M0 0L10 5L0 10z"/></marker>
           </defs>
-          <path class="edge" data-from="1" d="M85 150H129"/>
-          <path class="edge" data-from="2" d="M185 150H229"/>
-          <path class="edge" data-from="3" d="M280 134L335 93"/>
-          <path class="edge" data-from="4" d="M383 92L438 132"/>
-          <path class="edge" data-from="5" d="M440 167L385 208"/>
-          <path class="edge" data-from="6" d="M336 207L282 168"/>
-          <g class="node" data-node="1"><circle cx="58" cy="150" r="25"/><text x="58" y="157">1</text></g>
-          <g class="node" data-node="2"><circle cx="158" cy="150" r="25"/><text x="158" y="157">2</text></g>
-          <g class="node" data-node="3"><circle cx="258" cy="150" r="25"/><text x="258" y="157">3</text></g>
-          <g class="node" data-node="4"><circle cx="360" cy="75" r="25"/><text x="360" y="82">4</text></g>
-          <g class="node" data-node="5"><circle cx="462" cy="150" r="25"/><text x="462" y="157">5</text></g>
-          <g class="node" data-node="6"><circle cx="360" cy="225" r="25"/><text x="360" y="232">6</text></g>
-          <g class="marker slow" id="slow" style="transform: translate(58px, 105px)"><rect x="-29" y="-14" width="58" height="28" rx="8"/><text y="6">slow</text></g>
-          <g class="marker fast" id="fast" style="transform: translate(58px, 195px)"><rect x="-29" y="-14" width="58" height="28" rx="8"/><text y="6">fast</text></g>
+          <g id="scene"></g>
+          <g class="marker slow" id="slow"><rect x="-29" y="-14" width="58" height="28" rx="8"/><text y="6">slow</text></g>
+          <g class="marker fast" id="fast"><rect x="-29" y="-14" width="58" height="28" rx="8"/><text y="6">fast</text></g>
         </svg>
         <div class="values" id="values"></div>
         <p class="caption" id="caption" aria-live="polite">Both runners start at head, which is node 1.</p>

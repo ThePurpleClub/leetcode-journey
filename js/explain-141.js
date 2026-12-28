@@ -1,67 +1,55 @@
-import { mountPlayer } from "./explain-player.js";
-
-// NEXT[n] is the node that node n points to. Node 6 points back to node 3.
-const NEXT = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 3 };
-const HEAD = 1;
-const NODE_AT = { 1: [58, 150], 2: [158, 150], 3: [258, 150], 4: [360, 75], 5: [462, 150], 6: [360, 225] };
+import { mountList, walker } from "./explain-list.js";
 
 // Runs the Java solution on the list and records one frame per visible move.
 // `lines` are the 1-based lines of the solution shown on the page.
-// `path` lists the nodes whose arrows `mover` just followed.
-function buildSteps() {
+function buildSteps(list) {
+  const { head, next, name, value, where } = walker(list);
   const steps = [];
-  let slow = null;
-  let fast = null;
-  const add = (lines, text, { extra = [], path = [], mover = "", done = false } = {}) => steps.push({
-    lines, text, path, mover, done, slow, fast,
-    values: [...(slow ? [`slow = node ${slow}`, `fast = node ${fast}`] : []), ...extra],
+  let slow;
+  let fast;
+  const add = (lines, text, { extra = [], path = [], mover = "", answer } = {}) => steps.push({
+    lines, text, path, mover, answer, slow, fast,
+    values: [...(slow === undefined ? [] : [`slow = ${name(slow)}`, `fast = ${name(fast)}`]), ...extra],
   });
 
-  add([4], `First, a quick check. null means "nothing there". head is node ${HEAD} and it leads to node ${NEXT[HEAD]}, so there is a path to follow.`,
-    { extra: [`head = node ${HEAD}`, `head.next = node ${NEXT[HEAD]}`] });
-  slow = HEAD;
-  fast = HEAD;
-  add([7, 8], `Both runners start at head, which is node ${HEAD}.`);
+  const quickCheck = 'First, a quick check. null means "nothing there".';
+  if (head === null) {
+    add([4, 5], `${quickCheck} The list is empty, so head is null. There is nothing to follow, so return false.`, { extra: ["head = null"] });
+    return steps;
+  }
+  const extra = [`head = ${name(head)}`, `head.next = ${name(next(head))}`];
+  if (next(head) === null) {
+    add([4, 5], `${quickCheck} head is ${name(head)} and nothing comes after it, so there is no loop. Return false.`, { extra });
+    return steps;
+  }
+  add([4], `${quickCheck} head is ${name(head)} and it leads to ${next(head) === head ? "itself" : name(next(head))}, so there is a path to follow.`, { extra });
+  slow = head;
+  fast = head;
+  add([7, 8], `Both runners start at head, which is ${name(head)}.`);
 
-  // This list always loops, so fast never reaches null and the runners always meet.
   for (let round = 1; ; round += 1) {
-    add([11], `Round ${round}: is there a node ahead of fast? Yes, node ${NEXT[fast]}. So keep going.`,
-      { extra: [`fast.next = node ${NEXT[fast]}`] });
+    if (fast === null || next(fast) === null) {
+      add([11], `Round ${round}: is there a node ahead of fast? No, ${fast === null ? "fast is null, so it already ran off the end" : `${name(fast)} is the last one`}. So stop.`,
+        { extra: fast === null ? [] : ["fast.next = null"] });
+      add([17], "Fast reached the end, so this list has no loop. Return false.");
+      return steps;
+    }
+    add([11], `Round ${round}: is there a node ahead of fast? Yes, ${name(next(fast))}. So keep going.`,
+      { extra: [`fast.next = ${name(next(fast))}`] });
     let from = slow;
-    slow = NEXT[from];
-    add([12], `Slow takes 1 step: ${from} → ${slow}.`, { path: [from], mover: "slow" });
+    slow = next(from);
+    add([12], `Slow takes 1 step: ${value(from)} → ${value(slow)}.`, { path: [from], mover: "slow" });
     from = fast;
-    const middle = NEXT[from];
-    fast = NEXT[middle];
-    add([13], `Fast takes 2 steps: ${from} → ${middle} → ${fast}.`, { path: [from, middle], mover: "fast" });
+    const middle = next(from);
+    fast = next(middle);
+    add([13], `Fast takes 2 steps: ${value(from)} → ${value(middle)} → ${value(fast)}.`, { path: [from, middle], mover: "fast" });
     if (slow === fast) break;
-    add([14], `Are they on the same node? No, slow is on ${slow} and fast is on ${fast}. Go again.`,
+    add([14], `Are they on the same node? No, slow is ${where(slow)} and fast is ${where(fast)}. Go again.`,
       { extra: ["slow == fast is false"] });
   }
-  add([14], `Both are on node ${slow}. Fast can only end up back with slow if the path loops, so return true.`,
-    { extra: ["slow == fast is true"], done: true });
+  add([14], `Both are on ${name(slow)}. Fast can only end up back with slow if the path loops, so return true.`,
+    { extra: ["slow == fast is true"], answer: slow });
   return steps;
 }
 
-const edges = [...document.querySelectorAll(".edge")];
-const nodes = [...document.querySelectorAll(".node")];
-
-function place(id, node, offset, visible) {
-  const [x, y] = NODE_AT[node];
-  const marker = document.getElementById(id);
-  marker.style.transform = `translate(${x}px, ${y + offset}px)`;
-  marker.style.opacity = visible ? 1 : 0;
-}
-
-mountPlayer(buildSteps(), (step) => {
-  const started = step.slow !== null;
-  place("head", HEAD, -45, !started);
-  place("slow", step.slow ?? HEAD, -45, started);
-  place("fast", step.fast ?? HEAD, 45, started);
-  edges.forEach((edge) => {
-    const used = step.path.includes(Number(edge.dataset.from));
-    edge.classList.toggle("is-slow", used && step.mover === "slow");
-    edge.classList.toggle("is-fast", used && step.mover === "fast");
-  });
-  nodes.forEach((node) => node.classList.toggle("is-answer", step.done && Number(node.dataset.node) === step.slow));
-});
+mountList(buildSteps);

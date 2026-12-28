@@ -7,7 +7,8 @@ const byId = (id) => document.getElementById(id);
 // Runs the step controls shared by every page in problems/.
 // Each step needs `lines` (1-based lines of the solution), `text`, and `values`.
 // `draw(step)` updates the picture for that problem.
-// Returns a function that swaps in another example's steps and starts from the first one.
+// Returns a function that swaps in another input's steps and starts from the first one.
+// It plays them right away when `play` is true, unless the visitor asked for reduced motion.
 export function mountPlayer(steps, draw) {
   let last = steps.length - 1;
   const lines = [...byId("code").querySelectorAll(".line")];
@@ -55,15 +56,16 @@ export function mountPlayer(steps, draw) {
     show();
   }
 
-  byId("play").addEventListener("click", () => {
-    if (timer) {
-      stop();
-    } else {
-      if (index === last) index = 0;
-      byId("caption").setAttribute("aria-live", "off");
-      schedule();
-    }
+  function start() {
+    if (index === last) index = 0;
+    byId("caption").setAttribute("aria-live", "off");
+    schedule();
     show();
+  }
+
+  byId("play").addEventListener("click", () => {
+    if (timer) goTo(index);
+    else start();
   });
   byId("prev").addEventListener("click", () => goTo(index - 1));
   byId("next").addEventListener("click", () => goTo(index + 1));
@@ -83,10 +85,18 @@ export function mountPlayer(steps, draw) {
   initTheme();
   show();
 
-  return (nextSteps) => {
+  return (nextSteps, play = false) => {
     steps = nextSteps;
     last = steps.length - 1;
     byId("step").max = String(last);
     goTo(0);
+    if (play && last > 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) start();
   };
+}
+
+export function svg(tag, attrs = {}, children = []) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  node.append(...children);
+  return node;
 }

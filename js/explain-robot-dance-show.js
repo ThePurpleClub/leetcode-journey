@@ -1,7 +1,7 @@
-import { mountPlayer } from "./explain-player.js";
+import { mountPlayer, svg } from "./explain-player.js";
+import { mountInput, problem, shorten } from "./explain-input.js";
 
-const SPOT_GAP = 88;
-const CENTER = 230;
+const MOST = 6;
 const LINE_Y = 233;
 const CART_Y = 368;
 const byId = (id) => document.getElementById(id);
@@ -37,7 +37,7 @@ function buildSteps(sizes) {
     values: [...values, `moves = ${moves}`],
   });
 
-  add([5, 6, 7, 8], `There are ${names.length} robots in line and no moves yet. The code calls each robot by the spot it starts in, so ${names[0]} is robot 0.`,
+  add([5, 6, 7, 8], `There ${names.length === 1 ? "is 1 robot" : `are ${names.length} robots`} in line and no moves yet. The code calls each robot by the spot it starts in, so ${names[0]} is robot 0.`,
     [`total = ${names.length}`]);
 
   for (let i = 0; i < names.length; i += 1) {
@@ -87,13 +87,6 @@ function buildSteps(sizes) {
   return steps;
 }
 
-function svg(tag, attrs = {}, children = []) {
-  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-  node.append(...children);
-  return node;
-}
-
 const teamClass = (name) => "team-" + name[0].toLowerCase();
 
 function robotNode(name) {
@@ -120,14 +113,22 @@ let names = [];
 let wanted = [];
 let spots = [];
 let robots = [];
-const spotX = (spot) => CENTER + (spot - (names.length - 1) / 2) * SPOT_GAP;
+let spotGap = 88;
+let center = 230;
+const spotX = (spot) => center + (spot - (names.length - 1) / 2) * spotGap;
 
 // Draws the board, the spots, and the robots for one example.
 function setScene(sizes, answer) {
   const { m, n, k } = sizes;
   names = robotNames(sizes);
   wanted = names.map((_, spot) => names[idealRobot(sizes, spot)]);
-  byId("example").textContent = `Input: m = ${m}, n = ${n}, k = ${k}. Output: ${answer}.`;
+  spotGap = names.length > 5 ? 80 : 88;
+  const width = Math.max(460, names.length * spotGap + 20);
+  center = width / 2;
+  byId("stage").setAttribute("viewBox", `0 0 ${width} 396`);
+  byId("middle").setAttribute("transform", `translate(${center - 230} 0)`);
+  const isExample = buttons.some((button) => button.dataset.case === `${m},${n},${k}`);
+  byId("example").textContent = `${isExample ? "Example" : "Your input"}: m = ${m}, n = ${n}, k = ${k}. Output: ${answer}.`;
   byId("teams").replaceChildren(...[["A", "m", m], ["B", "n", n], ["C", "k", k]].map(([team, letter, size]) => {
     const chip = document.createElement("span");
     const count = document.createElement("b");
@@ -148,12 +149,12 @@ function setScene(sizes, answer) {
         svg("rect", { x: x - 29, y: 152, width: 58, height: 78, rx: 12 }),
         svg("text", { x, y: 197 }),
       ]),
-      svg("rect", { class: "floor", x: x - 38, y: 234, width: 76, height: 8, rx: 4 }),
+      svg("rect", { class: "floor", x: x - spotGap / 2 + 6, y: 234, width: spotGap - 12, height: 8, rx: 4 }),
       svg("text", { class: "spot-name", x, y: 262 }),
     ]);
   });
   let first = 0;
-  const brackets = [["C", "k", k], ["B", "n", n], ["A", "m", m]].map(([team, letter, size]) => {
+  const brackets = [["C", "k", k], ["B", "n", n], ["A", "m", m]].filter(([, , size]) => size > 0).map(([team, letter, size]) => {
     const left = spotX(first) - 26;
     const right = spotX(first + size - 1) + 26;
     first += size;
@@ -178,7 +179,7 @@ function draw(step) {
   robots.forEach((node, robot) => {
     const inCart = step.at[robot] === "cart";
     const happy = step.home[robot];
-    const x = inCart ? CENTER : spotX(step.at[robot]);
+    const x = inCart ? center : spotX(step.at[robot]);
     node.style.transform = `translate(${x}px, ${inCart ? CART_Y : LINE_Y}px)`;
     // Two identical animations take turns, so back-to-back hops both play.
     node.firstChild.setAttribute("class", robot === step.hopper ? "hop-" + (step.index % 4 < 2 ? 1 : 2) : "hop");
@@ -193,15 +194,52 @@ function draw(step) {
   byId("stage").setAttribute("aria-label", `Line now: ${line}. Cart: ${rider ?? "empty"}. Moves: ${step.moves}. The boss wants: ${wanted.join(", ")}.`);
 }
 
-const buttons = [...document.querySelectorAll("[data-case]")];
+function check(entry) {
+  const sizes = {};
+  for (const [letter, team] of [["m", "A"], ["n", "B"], ["k", "C"]]) {
+    const text = entry[letter].trim();
+    if (!text) return problem(`Team ${team} is blank.`, "Type a number, or 0 to leave that team out.");
+    if (!/^\d+$/.test(text)) {
+      return problem(`"${shorten(text)}" won't work for team ${team}.`, /^-\d+$/.test(text)
+        ? "A team can't have fewer than 0 robots."
+        : "Use a whole number, like 2.");
+    }
+    sizes[letter] = Number(text);
+  }
+  const total = sizes.m + sizes.n + sizes.k;
+  if (total === 0) return problem("There are no robots.", "Give at least one team a robot.");
+  if (total > MOST) {
+    return problem(`${total > 9999 ? "That is too many robots." : `That is ${total} robots.`} The stage only has room for ${MOST}.`, "Your Java can handle more, but try smaller teams here.");
+  }
+  return { input: sizes };
+}
 
-function loadCase(button) {
-  const [m, n, k] = button.dataset.case.split(",").map(Number);
-  const steps = buildSteps({ m, n, k });
-  buttons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
-  setScene({ m, n, k }, steps[steps.length - 1].moves);
+const entryFor = (sizes) => ({ m: String(sizes[0]), n: String(sizes[1]), k: String(sizes[2]) });
+
+function random() {
+  const sizes = [1, 1, 1];
+  for (let extra = Math.floor(Math.random() * (MOST - 2)); extra > 0; extra -= 1) sizes[Math.floor(Math.random() * 3)] += 1;
+  return entryFor(sizes);
+}
+
+const buttons = [...document.querySelectorAll("[data-case]")];
+const caseEntry = (button) => entryFor(button.dataset.case.split(","));
+
+function loadSizes(sizes) {
+  const steps = buildSteps(sizes);
+  buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.case === `${sizes.m},${sizes.n},${sizes.k}`)));
+  setScene(sizes, steps[steps.length - 1].moves);
   return steps;
 }
 
-const showSteps = mountPlayer(loadCase(buttons[1]), draw);
-buttons.forEach((button) => button.addEventListener("click", () => showSteps(loadCase(button))));
+const example = caseEntry(buttons[1]);
+const showSteps = mountPlayer(loadSizes(check(example).input), draw);
+const load = mountInput({
+  example,
+  random,
+  check,
+  read: () => ({ m: byId("own-m").value, n: byId("own-n").value, k: byId("own-k").value }),
+  write: (entry) => { for (const letter of ["m", "n", "k"]) byId("own-" + letter).value = entry[letter]; },
+  run: (sizes, play) => showSteps(loadSizes(sizes), play),
+});
+buttons.forEach((button) => button.addEventListener("click", () => load(caseEntry(button))));

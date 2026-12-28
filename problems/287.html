@@ -60,29 +60,28 @@
     <div class="explain-grid">
       <section class="explain-card" aria-labelledby="watch-title">
         <h2 id="watch-title">Watch it run</h2>
-        <p class="example">Example: nums = [1, 3, 4, 2, 2]</p>
-        <ol class="slots" id="slots">
-          <li><small>index 0</small><b>1</b></li>
-          <li><small>index 1</small><b>3</b></li>
-          <li><small>index 2</small><b>4</b></li>
-          <li><small>index 3</small><b>2</b></li>
-          <li><small>index 4</small><b>2</b></li>
-        </ol>
-        <svg class="graph" viewBox="0 0 600 230" role="img" aria-label="Arrows from 0 to 1, 1 to 3, 3 to 2, 2 to 4, and 4 back to 2">
+        <form class="own" id="own" novalidate aria-label="Try your own numbers">
+          <label class="own-title" for="own-input">Try your own numbers</label>
+          <p id="own-help">Type 2 to 8 numbers with commas between them. Repeat just one of them.</p>
+          <div class="own-row">
+            <input id="own-input" type="text" autocomplete="off" spellcheck="false" value="1, 3, 4, 2, 2" aria-describedby="own-help own-error">
+            <button type="submit">Run</button>
+          </div>
+          <div id="own-error" role="alert"></div>
+          <div class="own-more">
+            <button type="button" id="own-random">Pick numbers for me</button>
+            <button type="button" id="own-example">Back to the example</button>
+          </div>
+        </form>
+        <p class="example" id="example">Example: nums = [1, 3, 4, 2, 2]</p>
+        <ol class="slots" id="slots"></ol>
+        <svg class="graph" id="graph" role="img">
           <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
-          <path class="edge" marker-end="url(#arrow)" d="M71 115H122"/>
-          <path class="edge" marker-end="url(#arrow)" d="M176 115H227"/>
-          <path class="edge" marker-end="url(#arrow)" d="M281 115H342"/>
-          <path class="edge" marker-end="url(#arrow)" d="M375.1 87.9A75 75 0 0 1 514.1 85.8"/>
-          <path class="edge" marker-end="url(#arrow)" d="M514.9 142.1A75 75 0 0 1 375.9 144.2"/>
-          <g class="node" data-node="0"><circle cx="45" cy="115" r="25"/><text x="45" y="122">0</text></g>
-          <g class="node" data-node="1"><circle cx="150" cy="115" r="25"/><text x="150" y="122">1</text></g>
-          <g class="node" data-node="3"><circle cx="255" cy="115" r="25"/><text x="255" y="122">3</text></g>
-          <g class="node" data-node="2"><circle cx="370" cy="115" r="25"/><text x="370" y="122">2</text></g>
-          <g class="node" data-node="4"><circle cx="520" cy="115" r="25"/><text x="520" y="122">4</text></g>
-          <g class="marker slow" id="slow" style="transform: translate(150px, 70px)"><rect x="-29" y="-14" width="58" height="28" rx="8"/><text y="6">slow</text></g>
-          <g class="marker fast" id="fast" style="transform: translate(150px, 160px)"><rect x="-29" y="-14" width="58" height="28" rx="8"/><text y="6">fast</text></g>
+          <g id="scene"></g>
+          <g class="marker slow" id="slow"><rect x="-29" y="-14" width="58" height="28" rx="8"/><text y="6">slow</text></g>
+          <g class="marker fast" id="fast"><rect x="-29" y="-14" width="58" height="28" rx="8"/><text y="6">fast</text></g>
         </svg>
+        <p class="example" id="skipped"></p>
         <div class="values" id="values"></div>
         <p class="caption" id="caption" aria-live="polite">Both pointers start at nums[0], which is 1.</p>
         <div class="controls">

@@ -60,7 +60,20 @@
     <div class="explain-grid">
       <section class="explain-card" aria-labelledby="watch-title">
         <h2 id="watch-title">Watch it run</h2>
-        <p class="example">Example: n = 1011, shortened to 4 bits. The real code does the same for all 32.</p>
+        <form class="own" id="own" novalidate aria-label="Try your own bits">
+          <label class="own-title" for="own-input">Try your own bits</label>
+          <p id="own-help">Type 2 to 8 bits. Use only 0s and 1s, like 10110.</p>
+          <div class="own-row">
+            <input id="own-input" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="1011" aria-describedby="own-help own-error">
+            <button type="submit">Run</button>
+          </div>
+          <div id="own-error" role="alert"></div>
+          <div class="own-more">
+            <button type="button" id="own-random">Pick bits for me</button>
+            <button type="button" id="own-example">Back to the example</button>
+          </div>
+        </form>
+        <p class="example" id="example">Example: n = 1011, shortened to 4 bits. The real code does the same for all 32.</p>
         <div class="bits">
           <div class="bit-row bit-row-n">
             <p><b>n</b> the original</p>

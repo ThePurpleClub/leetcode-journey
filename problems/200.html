@@ -60,13 +60,33 @@
     <div class="explain-grid">
       <section class="explain-card" aria-labelledby="watch-title">
         <h2 id="watch-title">Watch it run</h2>
-        <p class="example">Example: a 4 × 5 grid. A square turns to 0 when it sinks, and its color shows which island it was part of.</p>
-        <div class="land-grid" id="grid" role="img" aria-label="A 4 by 5 grid with four islands: a 2 by 2 block at the top left, one square at the right of row 1, one square in the middle of row 2, and two squares at the bottom right">
-          <span class="land">1</span><span class="land">1</span><span class="water">0</span><span class="water">0</span><span class="water">0</span>
-          <span class="land">1</span><span class="land">1</span><span class="water">0</span><span class="water">0</span><span class="land">1</span>
-          <span class="water">0</span><span class="water">0</span><span class="land">1</span><span class="water">0</span><span class="water">0</span>
-          <span class="water">0</span><span class="water">0</span><span class="water">0</span><span class="land">1</span><span class="land">1</span>
-        </div>
+        <form class="own" id="own" novalidate aria-labelledby="own-title">
+          <b class="own-title" id="own-title">Make your own map</b>
+          <p id="own-help">Tap any square in the picture to switch it between land and water. The map can be up to 6 by 6.</p>
+          <div class="own-row">
+            <div class="own-size" role="group" aria-label="Rows">
+              <span>Rows</span>
+              <button type="button" id="rows-less" aria-label="One less, rows">−</button>
+              <b id="rows-count"></b>
+              <button type="button" id="rows-more" aria-label="One more, rows">+</button>
+            </div>
+            <div class="own-size" role="group" aria-label="Columns">
+              <span>Columns</span>
+              <button type="button" id="columns-less" aria-label="One less, columns">−</button>
+              <b id="columns-count"></b>
+              <button type="button" id="columns-more" aria-label="One more, columns">+</button>
+            </div>
+            <button type="submit">Run</button>
+          </div>
+          <div id="own-error" role="alert"></div>
+          <div class="own-more">
+            <button type="button" id="own-random">Pick a map for me</button>
+            <button type="button" id="own-clear">Clear to water</button>
+            <button type="button" id="own-example">Back to the example</button>
+          </div>
+        </form>
+        <p class="example" id="example">Example: a 4 × 5 grid. A square turns to 0 when it sinks, and its color shows which island it was part of.</p>
+        <div class="land-grid" id="grid" role="group" aria-label="Map"></div>
         <div class="values" id="values"></div>
         <p class="caption" id="caption" aria-live="polite">Start scanning from the top left. No islands yet.</p>
         <div class="controls">
