@@ -32,7 +32,8 @@ export function mountPlayer(steps, draw) {
     byId("step").setAttribute("aria-valuetext", position);
     byId("prev").disabled = index === 0;
     byId("next").disabled = index === last;
-    byId("play").textContent = timer ? "Pause" : index === last ? "Replay" : "Play";
+    byId("play").disabled = last === 0;
+    byId("play").textContent = timer ? "Pause" : index === last && last > 0 ? "Replay" : "Play";
   }
 
   function stop() {

@@ -73,7 +73,11 @@ function setScene(input) {
     byId(name + "-more").disabled = count === MOST;
   }
   byId("example").textContent = `${rows.join() === EXAMPLE.join() ? "Example" : "Your map"}: a ${rows.length} × ${columns} grid. A square turns to 0 when it sinks, and its color shows which island it was part of.`;
-  return buildSteps(rows);
+  const steps = buildSteps(rows);
+  if (Math.max(...steps[steps.length - 1].island.flat()) > COLORS) {
+    byId("example").textContent += ` This map has more than ${COLORS} islands, so colors repeat.`;
+  }
+  return steps;
 }
 
 const showSteps = mountPlayer(setScene(EXAMPLE), (step) => {
