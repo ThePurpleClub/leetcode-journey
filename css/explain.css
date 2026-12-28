@@ -15,6 +15,13 @@
   --isle-ink: #fff;
   --bit-bg: #ffc96b;
   --stripe: #e2d3ea;
+  --team-a: #b98aff;
+  --team-b: #bdb5c4;
+  --team-c: #9fd13a;
+  --team-ink: #141a00;
+  --team-a-text: #5c1d6e;
+  --team-b-text: #5f5768;
+  --team-c-text: #3f6b00;
 }
 [data-theme="dark"] {
   --fast-bg: #b98aff;
@@ -31,6 +38,13 @@
   --isle-ink: #141a00;
   --bit-bg: #ffc96b;
   --stripe: #3a4528;
+  --team-a: #b98aff;
+  --team-b: #c3cdb0;
+  --team-c: #c8ff00;
+  --team-ink: #141a00;
+  --team-a-text: #b98aff;
+  --team-b-text: #c3cdb0;
+  --team-c-text: #c8ff00;
 }
 
 .explain { padding: 96px 0 24px; }
@@ -109,6 +123,50 @@
 .list-graph .edge.is-fast { stroke: var(--fast-bg); stroke-width: 5; marker-end: url(#arrow-fast); }
 .list-graph .head-slow { fill: var(--primary-bg); }
 .list-graph .head-fast { fill: var(--fast-bg); }
+
+.cases, .teams { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cases button { min-height: 44px; padding: 0 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--next-bg); color: var(--ink); font: 600 0.8rem var(--mono); cursor: pointer; }
+.cases button[aria-pressed="true"] { border-color: var(--primary-bg); }
+.teams span { padding: 5px 12px; border-radius: 8px; color: var(--team-ink); font-size: 0.88rem; font-weight: 600; }
+.teams b { font-family: var(--mono); }
+.team-a { --team: var(--team-a); --team-text: var(--team-a-text); }
+.team-b { --team: var(--team-b); --team-text: var(--team-b-text); }
+.team-c { --team: var(--team-c); --team-text: var(--team-c-text); }
+.teams span { background: var(--team); }
+.stage { display: block; width: 100%; max-width: 560px; margin: 14px auto 10px; }
+.stage text { fill: var(--ink); font: 600 18px var(--mono); text-anchor: middle; }
+.stage .stage-title, .stage .cart-name { font: 600 15px var(--sans); }
+.stage .move-count { font-size: 42px; }
+.stage .wanted rect { fill: var(--team); stroke: transparent; stroke-width: 3; }
+.stage .wanted text { fill: var(--team-ink); }
+.stage .bracket path { fill: none; stroke: var(--team-text); stroke-width: 3; }
+.stage .bracket text { fill: var(--team-text); font-size: 17px; }
+.stage .gap { opacity: 0; }
+.stage .gap rect { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 5; }
+.stage .floor { fill: var(--stripe); }
+.stage .spot-name { fill: var(--muted); font: 600 17px var(--sans); }
+.stage .is-here .wanted rect { stroke: var(--ink); }
+.stage .is-here .floor { fill: var(--ink); }
+.stage .is-empty .gap { opacity: 1; }
+.stage .is-done .spot-name { fill: var(--team-c-text); }
+.stage .cart { fill: var(--stripe); stroke: var(--muted); stroke-width: 3; stroke-linejoin: round; }
+.stage .wheel { fill: var(--card); stroke: var(--muted); stroke-width: 4; }
+.robot { transition: transform 800ms ease-in-out; }
+.robot path { fill: none; stroke: var(--team); stroke-linecap: round; stroke-linejoin: round; }
+.robot rect, .robot .tip { fill: var(--team); }
+.robot .arms { stroke-width: 6; }
+.robot .legs { stroke-width: 8; stroke-linecap: butt; }
+.robot .wire { stroke-width: 3; }
+.robot .hands { fill: var(--ink); }
+.robot .feet { stroke: var(--ink); stroke-width: 5; }
+.robot .eyes { fill: var(--team-ink); }
+.robot .mouth { stroke: var(--team-ink); stroke-width: 2; }
+.robot text { fill: var(--team-ink); font-size: 20px; }
+.robot .hop-1 { animation: robot-hop-1 800ms ease-in-out; }
+.robot .hop-2 { animation: robot-hop-2 800ms ease-in-out; }
+@keyframes robot-hop-1 { 50% { transform: translateY(-72px); } }
+@keyframes robot-hop-2 { 50% { transform: translateY(-72px); } }
+.robot-show .values { min-height: 74px; align-content: flex-start; }
 
 .values { display: flex; flex-wrap: wrap; gap: 8px; }
 .values span { padding: 4px 12px; border-radius: 8px; background: var(--next-bg); font: 600 0.85rem/1.6 var(--mono); }

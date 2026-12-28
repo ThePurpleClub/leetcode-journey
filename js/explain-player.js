@@ -7,8 +7,9 @@ const byId = (id) => document.getElementById(id);
 // Runs the step controls shared by every page in problems/.
 // Each step needs `lines` (1-based lines of the solution), `text`, and `values`.
 // `draw(step)` updates the picture for that problem.
+// Returns a function that swaps in another example's steps and starts from the first one.
 export function mountPlayer(steps, draw) {
-  const last = steps.length - 1;
+  let last = steps.length - 1;
   const lines = [...byId("code").querySelectorAll(".line")];
   let index = 0;
   let speed = 0;
@@ -81,4 +82,11 @@ export function mountPlayer(steps, draw) {
   byId("step").max = String(last);
   initTheme();
   show();
+
+  return (nextSteps) => {
+    steps = nextSteps;
+    last = steps.length - 1;
+    byId("step").max = String(last);
+    goTo(0);
+  };
 }

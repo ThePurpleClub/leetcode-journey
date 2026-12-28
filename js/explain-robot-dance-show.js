@@ -1,0 +1,207 @@
+import { mountPlayer } from "./explain-player.js";
+
+const SPOT_GAP = 88;
+const CENTER = 230;
+const LINE_Y = 233;
+const CART_Y = 368;
+const byId = (id) => document.getElementById(id);
+
+// Robot names in starting order: m A's, then n B's, then k C's.
+function robotNames({ m, n, k }) {
+  const team = (letter, size) => Array.from({ length: size }, (_, i) => letter + (i + 1));
+  return [...team("A", m), ...team("B", n), ...team("C", k)];
+}
+
+// Same as ideal() in the Java: which robot belongs in this spot?
+function idealRobot({ m, n, k }, spot) {
+  if (spot < k) return spot + m + n;
+  if (spot < k + n) return spot - k + m;
+  return spot - k - n;
+}
+
+// Runs the Java solution and records one frame per visible move.
+// `lines` are the 1-based lines of the solution shown on the page.
+// `at[r]` is the spot robot r stands in, or "cart".
+function buildSteps(sizes) {
+  const steps = [];
+  const names = robotNames(sizes);
+  const ideal = (spot) => idealRobot(sizes, spot);
+  const at = names.map((_, robot) => robot);
+  const done = names.map(() => false);
+  const home = names.map(() => false);
+  let moves = 0;
+  const value = (label, robot) => `${label} = ${robot} (${names[robot]})`;
+  const add = (lines, text, values, { here = -1, empty = -1, asked = "?", hopper = -1 } = {}) => steps.push({
+    lines, text, moves, here, empty, asked, hopper, index: steps.length,
+    at: [...at], done: [...done], home: [...home],
+    values: [...values, `moves = ${moves}`],
+  });
+
+  add([5, 6, 7, 8], `There are ${names.length} robots in line and no moves yet. The code calls each robot by the spot it starts in, so ${names[0]} is robot 0.`,
+    [`total = ${names.length}`]);
+
+  for (let i = 0; i < names.length; i += 1) {
+    const round = `i = ${i}`;
+    if (done[i]) {
+      add([10, 11], `Spot ${i} is already done, so skip it.`, [round], { here: i });
+      continue;
+    }
+    if (ideal(i) === i) {
+      home[i] = true;
+      add([10, 11], `${names[i]} already stands where it belongs, in spot ${i}, so skip it.`, [round, value("ideal(i)", i)], { here: i });
+      continue;
+    }
+    add([10, 11], `Look at spot ${i}. ${names[i]} stands here, but ${names[ideal(i)]} belongs here. So ${names[i]} has to move.`,
+      [round, value("ideal(i)", ideal(i))], { here: i });
+
+    const cart = i;
+    let empty = i;
+    at[cart] = "cart";
+    moves += 1;
+    const state = () => [round, value("cart", cart), `empty = ${empty}`];
+    add([13, 14, 15], `Every spot is full, so ${names[cart]} gets in the cart. That is 1 move, and spot ${empty} is now empty.`, state(), { empty });
+
+    while (ideal(empty) !== cart) {
+      const robot = ideal(empty);
+      const target = empty;
+      add([17], `Who belongs in empty spot ${empty}? ${names[robot]}. It is not the robot in the cart, so keep going.`,
+        [...state(), value("ideal(empty)", robot)], { empty, asked: names[robot] });
+      at[robot] = target;
+      done[target] = true;
+      home[robot] = true;
+      moves += 1;
+      empty = robot;
+      add([18, 19, 20, 21], `${names[robot]} goes to spot ${target}. That is 1 more move. Its old spot, spot ${empty}, is now empty.`,
+        [...state(), value("robot", robot)], { empty, hopper: robot });
+    }
+    add([17], `Who belongs in empty spot ${empty}? ${names[cart]}, the robot in the cart. So the loop stops.`,
+      [...state(), value("ideal(empty)", cart)], { empty, asked: names[cart] });
+
+    at[cart] = empty;
+    done[empty] = true;
+    home[cart] = true;
+    moves += 1;
+    add([24, 25], `${names[cart]} leaves the cart and goes home to spot ${empty}. That is 1 more move.`, state());
+  }
+  add([28], `Every robot is where the boss wants it. Return moves, which is ${moves}.`, []);
+  return steps;
+}
+
+function svg(tag, attrs = {}, children = []) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  node.append(...children);
+  return node;
+}
+
+const teamClass = (name) => "team-" + name[0].toLowerCase();
+
+function robotNode(name) {
+  return svg("g", { class: "robot " + teamClass(name) }, [
+    svg("g", { class: "hop" }, [
+      svg("path", { class: "wire", d: "M0 -74V-82" }),
+      svg("circle", { class: "tip", cx: 0, cy: -84, r: 4 }),
+      svg("path", { class: "arms" }),
+      svg("circle", { class: "hands", cx: -29, r: 5.5 }),
+      svg("circle", { class: "hands", cx: 29, r: 5.5 }),
+      svg("path", { class: "legs", d: "M-9 -24V-4M9 -24V-4" }),
+      svg("path", { class: "feet", d: "M-16 -2H-5M5 -2H16" }),
+      svg("rect", { x: -16, y: -76, width: 32, height: 23, rx: 7 }),
+      svg("circle", { class: "eyes", cx: -6, cy: -66, r: 3 }),
+      svg("circle", { class: "eyes", cx: 6, cy: -66, r: 3 }),
+      svg("path", { class: "mouth" }),
+      svg("rect", { x: -20, y: -51, width: 40, height: 30, rx: 7 }),
+      svg("text", { x: 0, y: -29 }, [name]),
+    ]),
+  ]);
+}
+
+let names = [];
+let wanted = [];
+let spots = [];
+let robots = [];
+const spotX = (spot) => CENTER + (spot - (names.length - 1) / 2) * SPOT_GAP;
+
+// Draws the board, the spots, and the robots for one example.
+function setScene(sizes, answer) {
+  const { m, n, k } = sizes;
+  names = robotNames(sizes);
+  wanted = names.map((_, spot) => names[idealRobot(sizes, spot)]);
+  byId("example").textContent = `Input: m = ${m}, n = ${n}, k = ${k}. Output: ${answer}.`;
+  byId("teams").replaceChildren(...[["A", "m", m], ["B", "n", n], ["C", "k", k]].map(([team, letter, size]) => {
+    const chip = document.createElement("span");
+    const count = document.createElement("b");
+    chip.className = teamClass(team);
+    count.textContent = `${letter} = ${size}`;
+    chip.append(count, ` ${team} ${size === 1 ? "robot" : "robots"}`);
+    return chip;
+  }));
+
+  spots = wanted.map((name, spot) => {
+    const x = spotX(spot);
+    return svg("g", { class: "spot" }, [
+      svg("g", { class: "wanted " + teamClass(name) }, [
+        svg("rect", { x: x - 26, y: 26, width: 52, height: 28, rx: 8 }),
+        svg("text", { x, y: 46 }, [name]),
+      ]),
+      svg("g", { class: "gap" }, [
+        svg("rect", { x: x - 29, y: 152, width: 58, height: 78, rx: 12 }),
+        svg("text", { x, y: 197 }),
+      ]),
+      svg("rect", { class: "floor", x: x - 38, y: 234, width: 76, height: 8, rx: 4 }),
+      svg("text", { class: "spot-name", x, y: 262 }),
+    ]);
+  });
+  let first = 0;
+  const brackets = [["C", "k", k], ["B", "n", n], ["A", "m", m]].map(([team, letter, size]) => {
+    const left = spotX(first) - 26;
+    const right = spotX(first + size - 1) + 26;
+    first += size;
+    return svg("g", { class: "bracket " + teamClass(team) }, [
+      svg("path", { d: `M${left} 60V67H${right}V60` }),
+      svg("text", { x: (left + right) / 2, y: 86 }, [`${letter} = ${size}`]),
+    ]);
+  });
+  robots = names.map(robotNode);
+  byId("spots").replaceChildren(...spots, ...brackets);
+  byId("robots").replaceChildren(...robots);
+}
+
+function draw(step) {
+  spots.forEach((node, spot) => {
+    node.classList.toggle("is-here", spot === step.here || spot === step.empty);
+    node.classList.toggle("is-empty", spot === step.empty);
+    node.classList.toggle("is-done", step.done[spot]);
+    node.querySelector(".gap text").textContent = step.asked;
+    node.querySelector(".spot-name").textContent = (step.done[spot] ? "✓ " : "") + "spot " + spot;
+  });
+  robots.forEach((node, robot) => {
+    const inCart = step.at[robot] === "cart";
+    const happy = step.home[robot];
+    const x = inCart ? CENTER : spotX(step.at[robot]);
+    node.style.transform = `translate(${x}px, ${inCart ? CART_Y : LINE_Y}px)`;
+    // Two identical animations take turns, so back-to-back hops both play.
+    node.firstChild.setAttribute("class", robot === step.hopper ? "hop-" + (step.index % 4 < 2 ? 1 : 2) : "hop");
+    node.querySelector(".arms").setAttribute("d", happy ? "M-19 -45L-29 -60M19 -45L29 -60" : "M-19 -45L-29 -33M19 -45L29 -33");
+    node.querySelector(".mouth").setAttribute("d", happy ? "M-5 -60Q0 -56 5 -60" : "M-4 -59H4");
+    node.querySelectorAll(".hands").forEach((hand) => hand.setAttribute("cy", happy ? -63 : -30));
+  });
+  const rider = names[step.at.indexOf("cart")];
+  byId("cart-name").textContent = rider ? "cart: " + rider : "cart";
+  byId("move-count").textContent = String(step.moves);
+  const line = names.map((_, spot) => names[step.at.indexOf(spot)] ?? "empty").join(", ");
+  byId("stage").setAttribute("aria-label", `Line now: ${line}. Cart: ${rider ?? "empty"}. Moves: ${step.moves}. The boss wants: ${wanted.join(", ")}.`);
+}
+
+const buttons = [...document.querySelectorAll("[data-case]")];
+
+function loadCase(button) {
+  const [m, n, k] = button.dataset.case.split(",").map(Number);
+  const steps = buildSteps({ m, n, k });
+  buttons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+  setScene({ m, n, k }, steps[steps.length - 1].moves);
+  return steps;
+}
+
+const showSteps = mountPlayer(loadCase(buttons[1]), draw);
+buttons.forEach((button) => button.addEventListener("click", () => showSteps(loadCase(button))));

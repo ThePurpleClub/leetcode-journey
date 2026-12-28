@@ -19,9 +19,9 @@ An activity heatmap card sits below the grid. The full problem table follows, wi
 
 ## Problem explainers
 
-A problem can have its own page with the solution, its time and space complexity, and a step-by-step animation. So far these are [#287 Find the Duplicate Number](problems/287.html), [#200 Number of Islands](problems/200.html), [#190 Reverse Bits](problems/190.html), [#141 Linked List Cycle](problems/141.html), and [#142 Linked List Cycle II](problems/142.html). Their titles in the table show **Watch and learn** and open those pages.
+A problem can have its own page with the solution, its time and space complexity, and a step-by-step animation. So far these are [#287 Find the Duplicate Number](problems/287.html), [#200 Number of Islands](problems/200.html), [#190 Reverse Bits](problems/190.html), [#141 Linked List Cycle](problems/141.html), [#142 Linked List Cycle II](problems/142.html), and [Jensen's Robot Dance Show](problems/robot-dance-show.html). Their titles in the table show **Watch and learn** and open those pages.
 
-Each page is `problems/<number>.html` with its animation in `js/explain-<number>.js`. The step controls are shared in `js/explain-player.js`, and the styles are in `css/explain.css`.
+Each page is `problems/<number>.html` with its animation in `js/explain-<number>.js`. A problem without a LeetCode number uses a short name instead, such as `robot-dance-show`. The step controls are shared in `js/explain-player.js`, and the styles are in `css/explain.css`.
 
 ## Add or update a problem
 
