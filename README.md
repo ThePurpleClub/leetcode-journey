@@ -6,7 +6,7 @@ A static practice tracker for Monica's NVIDIA interview prep. The page reads [`d
 
 ![Data Structures & Algorithms Journey hero with the Space Needle and orbiting problem nodes](assets/screenshot.png)
 
-The hero is a point-cloud Space Needle. Each tracked problem sits on the structure: green when solved, purple when still added. Hover a node for the problem number, title, difficulty, and status. Drag the needle to rotate it. A floating pill nav stays visible with links to Overview, Journey, and Problems plus a live solved count and a light/dark theme toggle. Dark mode is a midnight Seattle sky with a lit Space Needle and gold accents. The first visit follows `prefers-color-scheme`; later visits keep the saved choice. As you scroll, the tower settles into place, solved stats count up, and the progress bars fill.
+The hero is a point-cloud Space Needle. Each tracked problem sits on the structure: green when solved, purple when still added. Hover a node for the problem number, title, difficulty, and status. Drag the needle to rotate it. A floating pill nav stays visible with links to Overview, Journey, and Problems plus a live solved count and a light/dark theme toggle. Dark mode is a near-black Seattle night with an acid-lime neon Space Needle, mint solved nodes, and violet added nodes. The first visit follows `prefers-color-scheme`; later visits keep the saved choice. As you scroll, the tower settles into place, solved stats count up, and the progress bars fill.
 
 **Journey at a glance** is a four-card grid computed from the data file:
 
