@@ -4,7 +4,6 @@ const NUMS = [1, 3, 4, 2, 2];
 const NODE_X = [45, 150, 370, 255, 520];
 const STEP_MS = 1700;
 const SPEEDS = [1, 2, 0.5];
-const NOTES_KEY = "journey-notes-287";
 const byId = (id) => document.getElementById(id);
 
 // Runs the Java solution on NUMS and records one frame per visible move.
@@ -136,19 +135,6 @@ byId("speed").addEventListener("click", () => {
   if (timer) {
     clearTimeout(timer);
     schedule();
-  }
-});
-
-const notes = byId("notes");
-try {
-  notes.value = localStorage.getItem(NOTES_KEY) || "";
-} catch { /* private mode */ }
-notes.addEventListener("input", () => {
-  try {
-    localStorage.setItem(NOTES_KEY, notes.value);
-    byId("notes-hint").textContent = "Saved in this browser only.";
-  } catch {
-    byId("notes-hint").textContent = "This browser is blocking storage, so notes won't be saved.";
   }
 });
 
