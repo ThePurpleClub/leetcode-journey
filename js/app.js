@@ -1,5 +1,6 @@
 import { activityCalendar, formatDate, plural, prepareProblems, safeHttpUrl, summarize } from "./stats.js";
 import { mountLamb } from "./lamb.js";
+import { initTheme } from "./theme.js";
 
 const DOW = ["", "Mon", "", "Wed", "", "Fri", ""];
 const CHIPS = ["All", "Solved", "Added", "Easy", "Medium", "Hard"];
@@ -7,6 +8,7 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const RING = 2 * Math.PI * 14;
 const GAUGE_R = 54;
 const GAUGE_C = 2 * Math.PI * GAUGE_R;
+const COUNT_MS = 1400;
 
 function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -36,7 +38,41 @@ function topicPills(topics) {
   return el("div", { class: "topic-pills" }, topics.map((topic) => el("span", { class: "topic-pill", text: topic })));
 }
 
+function easeOutCubic(value) {
+  const t = Math.min(1, Math.max(0, value));
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function animateCount(duration, onFrame) {
+  if (reduce) {
+    onFrame(1);
+    return;
+  }
+  const start = performance.now();
+  const tick = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    onFrame(easeOutCubic(t));
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function whenVisible(node, callback) {
+  if (!node) return;
+  if (reduce || !("IntersectionObserver" in window)) {
+    callback();
+    return;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    callback();
+  }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+  observer.observe(node);
+}
+
 function heatmap(calendar) {
+  const tip = document.getElementById("heat-tip");
   const months = el("div", { class: "heat-months", "aria-hidden": "true" }, calendar.months.map((label) => (
     el("span", { class: label ? "heat-month" : "heat-month-slot", text: label })
   )));
@@ -44,6 +80,8 @@ function heatmap(calendar) {
     el("div", { class: "heat-week" }, days.map((day) => el("span", {
       class: "heat-cell",
       "data-level": String(day.level),
+      "data-label": day.label,
+      "data-detail": day.detail,
       style: "--d:" + index,
       title: day.label + ". " + day.detail,
     })))
@@ -52,6 +90,26 @@ function heatmap(calendar) {
   const scroll = el("div", { class: "heat-scroll" }, [months, el("div", { class: "heat-body" }, [dows, weeks])]);
   scroll.setAttribute("role", "img");
   scroll.setAttribute("aria-label", calendar.summary);
+  const hideTip = () => { if (tip) tip.hidden = true; };
+  const showTip = (event) => {
+    const cell = event.target.closest(".heat-cell");
+    if (!cell || !tip) {
+      hideTip();
+      return;
+    }
+    const title = document.createElement("strong");
+    title.textContent = cell.dataset.label;
+    const detail = document.createElement("span");
+    detail.textContent = cell.dataset.detail;
+    tip.replaceChildren(title, detail);
+    tip.hidden = false;
+    const left = Math.min(window.innerWidth - tip.offsetWidth - 12, Math.max(12, event.clientX + 14));
+    const top = Math.max(tip.offsetHeight + 12, event.clientY - 10);
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+  };
+  scroll.addEventListener("pointermove", showTip);
+  scroll.addEventListener("pointerleave", hideTip);
   requestAnimationFrame(() => { scroll.scrollLeft = scroll.scrollWidth; });
   return scroll;
 }
@@ -160,7 +218,7 @@ function gauge(rate, solved, tracked) {
   arc.dataset.offset = String(GAUGE_C * (1 - rate / 100));
   svg.append(track, arc);
   const label = el("div", { class: "gauge-label" }, [
-    el("strong", { text: rate + "%" }),
+    el("strong", { class: "count-rate", "data-count": String(rate), text: reduce ? rate + "%" : "0%" }),
     el("span", { text: "solve rate" }),
   ]);
   return el("div", { class: "gauge-wrap", "aria-label": solved + " of " + tracked + " solved" }, [svg, label]);
@@ -171,6 +229,12 @@ function activateRings(root) {
   if (hero && hero.dataset.offset) hero.style.strokeDashoffset = hero.dataset.offset;
   root.querySelectorAll(".gauge-arc").forEach((arc) => {
     arc.style.strokeDashoffset = arc.dataset.offset;
+  });
+}
+
+function fillBars(root) {
+  root.querySelectorAll("[data-fill]").forEach((bar) => {
+    bar.style.width = bar.dataset.fill + "%";
   });
 }
 
@@ -185,9 +249,14 @@ function difficultyCard(rows) {
       return el("li", { class: "diff-row" }, [
         el("span", { text: label }),
         el("span", { class: "diff-track" }, [
-          el("span", { class: "diff-fill " + label.toLowerCase(), style: "width:" + width + "%" }),
+          el("span", { class: "diff-fill " + label.toLowerCase(), "data-fill": String(width) }),
         ]),
-        el("span", { class: "diff-meta", text: row.solved + "/" + row.tracked }),
+        el("span", {
+          class: "diff-meta",
+          "data-solved": String(row.solved),
+          "data-tracked": String(row.tracked),
+          text: (reduce ? row.solved : 0) + "/" + row.tracked,
+        }),
       ]);
     })),
   ]);
@@ -198,11 +267,11 @@ function topicsCard(topics) {
   const max = Math.max(1, ...top.map((topic) => topic.tracked));
   return el("article", { class: "bento-card" }, [
     el("h3", { text: "Top topics" }),
-    top.length ? el("ul", { class: "topic-rank" }, top.map((topic, index) => el("li", {}, [
+    top.length ? el("ul", { class: "topic-rank" }, top.map((topic) => el("li", {}, [
       el("span", { class: "topic-name", text: topic.label }),
-      el("span", { class: "topic-meta", text: String(topic.tracked) }),
+      el("span", { class: "topic-meta", "data-count": String(topic.tracked), text: reduce ? String(topic.tracked) : "0" }),
       el("span", { class: "topic-track" }, [
-        el("span", { class: "topic-fill", style: "width:" + Math.round((topic.tracked / max) * 100) + "%;animation-delay:" + (index * 40) + "ms" }),
+        el("span", { class: "topic-fill", "data-fill": String(Math.round((topic.tracked / max) * 100)) }),
       ]),
     ]))) : el("p", { class: "empty-note", text: "No topics yet." }),
   ]);
@@ -231,8 +300,17 @@ function renderBento(problems, summary) {
     gauge(summary.rate, summary.solved, summary.tracked),
     el("div", { class: "solved-copy" }, [
       el("h3", { text: "Total solved" }),
-      el("strong", { text: summary.solved + " / " + summary.tracked }),
-      el("span", { text: summary.rate + "% of the tracked list" }),
+      el("strong", {
+        class: "count-solved",
+        "data-solved": String(summary.solved),
+        "data-tracked": String(summary.tracked),
+        text: (reduce ? summary.solved : 0) + " / " + summary.tracked,
+      }),
+      el("span", {
+        class: "count-rate-copy",
+        "data-count": String(summary.rate),
+        text: (reduce ? summary.rate : 0) + "% of the tracked list",
+      }),
     ]),
   ]);
   document.getElementById("bento").replaceChildren(
@@ -251,18 +329,80 @@ function renderHeat(calendar) {
     ]),
     heatmap(calendar),
     el("div", { class: "heat-foot" }, [
-      el("p", { class: "heat-streaks", text: "Current " + plural(calendar.currentStreak, "day", "days") + " · Longest " + plural(calendar.longestStreak, "day", "days") }),
+      el("p", {
+        class: "heat-streaks",
+        "data-current": String(calendar.currentStreak),
+        "data-longest": String(calendar.longestStreak),
+        text: "Current " + plural(reduce ? calendar.currentStreak : 0, "day", "days") + " · Longest " + plural(reduce ? calendar.longestStreak : 0, "day", "days"),
+      }),
       heatLegend(),
     ]),
   );
 }
 
+function playHeroCounts(summary) {
+  const text = document.getElementById("hero-solved-text");
+  const streak = document.getElementById("hero-streak");
+  const badge = document.getElementById("pill-badge");
+  animateCount(COUNT_MS, (t) => {
+    const solved = Math.round(summary.solved * t);
+    const rate = Math.round(summary.rate * t);
+    const days = Math.round(summary.streak * t);
+    text.textContent = solved + " / " + summary.tracked + " Solved · " + rate + "%";
+    streak.textContent = plural(days, "day", "days") + " streak";
+    badge.textContent = solved + " / " + summary.tracked + " solved";
+  });
+}
+
+function playJourneyCounts(root) {
+  root.querySelectorAll(".count-solved").forEach((node) => {
+    const solved = Number(node.dataset.solved);
+    const tracked = Number(node.dataset.tracked);
+    animateCount(COUNT_MS, (t) => {
+      node.textContent = Math.round(solved * t) + " / " + tracked;
+    });
+  });
+  root.querySelectorAll(".count-rate, .count-rate-copy, .topic-meta[data-count]").forEach((node) => {
+    const target = Number(node.dataset.count);
+    const suffix = node.classList.contains("count-rate") ? "%"
+      : node.classList.contains("count-rate-copy") ? "% of the tracked list"
+      : "";
+    animateCount(COUNT_MS, (t) => {
+      node.textContent = Math.round(target * t) + suffix;
+    });
+  });
+  root.querySelectorAll(".diff-meta").forEach((node) => {
+    const solved = Number(node.dataset.solved);
+    const tracked = Number(node.dataset.tracked);
+    animateCount(COUNT_MS, (t) => {
+      node.textContent = Math.round(solved * t) + "/" + tracked;
+    });
+  });
+  const streaks = root.querySelector(".heat-streaks");
+  if (streaks) {
+    const current = Number(streaks.dataset.current);
+    const longest = Number(streaks.dataset.longest);
+    animateCount(COUNT_MS, (t) => {
+      streaks.textContent = "Current " + plural(Math.round(current * t), "day", "days")
+        + " · Longest " + plural(Math.round(longest * t), "day", "days");
+    });
+  }
+}
+
+function setupJourneyMotion() {
+  const bento = document.getElementById("bento");
+  const heat = document.getElementById("heat-card");
+  whenVisible(bento, () => {
+    fillBars(bento);
+    activateRings(bento);
+    playJourneyCounts(bento);
+  });
+  whenVisible(heat, () => playJourneyCounts(heat));
+}
+
 function render(problems) {
   const summary = summarize(problems);
   const calendar = activityCalendar(problems);
-  document.getElementById("hero-solved-text").textContent = summary.solved + " / " + summary.tracked + " Solved · " + summary.rate + "%";
-  document.getElementById("hero-streak").textContent = plural(summary.streak, "day", "days") + " streak";
-  document.getElementById("pill-badge").textContent = summary.solved + " / " + summary.tracked + " solved";
   const heroRing = document.getElementById("hero-ring");
   heroRing.style.strokeDasharray = String(RING);
   heroRing.style.strokeDashoffset = String(RING);
@@ -273,18 +413,25 @@ function render(problems) {
   document.getElementById("problems-mount").replaceChildren(renderTable(problems, summary));
   const lamb = mountLamb(document.getElementById("lamb-canvas"), document.getElementById("lamb-tip"));
   lamb.setProblems(problems);
-  setupScroll();
-  requestAnimationFrame(() => requestAnimationFrame(() => activateRings(document)));
+  setupScroll(lamb);
+  setupJourneyMotion();
+  playHeroCounts(summary);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const hero = document.getElementById("hero-ring");
+    if (hero && hero.dataset.offset) hero.style.strokeDashoffset = hero.dataset.offset;
+  }));
 }
 
-function setupScroll() {
+function setupScroll(lamb) {
   const stage = document.querySelector(".hero-stage");
   const hero = document.querySelector(".hero");
   const onScroll = () => {
     const total = stage.offsetHeight - window.innerHeight;
     const scrolled = Math.min(Math.max(-stage.getBoundingClientRect().top, 0), Math.max(total, 0));
-    const progress = total > 0 ? scrolled / total : 0;
-    if (!reduce && window.innerWidth > 860) {
+    const desktop = window.innerWidth > 860 && total > 0;
+    const progress = desktop ? scrolled / total : 1;
+    lamb.setScrollProgress(reduce ? 1 : progress);
+    if (!reduce && desktop) {
       hero.style.transform = "scale(" + (1 - progress * 0.08) + ")";
       hero.style.opacity = String(1 - progress * 0.42);
     } else {
@@ -298,6 +445,7 @@ function setupScroll() {
 }
 
 async function init() {
+  initTheme();
   try {
     const response = await fetch("data/problems.json", { cache: "no-cache" });
     if (!response.ok) throw new Error("Could not load data/problems.json");

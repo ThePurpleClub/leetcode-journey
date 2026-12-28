@@ -4,16 +4,47 @@ const STATUS_COLOR = {
   Attempted: "#c4841a",
   Revisit: "#8a4ea8",
 };
+const STATUS_COLOR_DARK = {
+  Solved: "#4dca86",
+  Added: "#e0c27a",
+  Attempted: "#e0b15a",
+  Revisit: "#d4b36a",
+};
 
-const WIRE = "70, 64, 84";
-const PURPLE = "#5c3d78";
-const SLATE = "#7c7488";
-const GOLD = "#c4a15a";
 const NEEDLE_LOW = -1.32;
 const NEEDLE_HIGH = 1.46;
 const IDLE_YAW = (2.5 * Math.PI) / 180;
 const PARALLAX = (3.5 * Math.PI) / 180;
 const SWEEP_MS = 7000;
+
+function palette() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  return dark ? {
+    dark: true,
+    wire: "196, 206, 226",
+    purple: "#c9b48a",
+    slate: "#9aabc8",
+    gold: "#e0c27a",
+    goldSoft: "#f0d78a",
+    sweep: "#f4de9a",
+    shadow: "rgba(212, 179, 106, 0.28)",
+    tip: "rgba(224, 194, 122, 0.7)",
+    status: STATUS_COLOR_DARK,
+    solvedBoost: "#7ee0a8",
+  } : {
+    dark: false,
+    wire: "70, 64, 84",
+    purple: "#5c3d78",
+    slate: "#7c7488",
+    gold: "#c4a15a",
+    goldSoft: "#f4de9a",
+    sweep: "#e7d7a4",
+    shadow: "rgba(61, 18, 76, 0.22)",
+    tip: "rgba(61, 18, 76, 0.55)",
+    status: STATUS_COLOR,
+    solvedBoost: "#2fbf74",
+  };
+}
 
 function ring(y, radius, segments, color, size, layer) {
   const dots = [];
@@ -52,6 +83,7 @@ function legPoint(t, angle) {
 }
 
 function buildNeedle() {
+  const colors = palette();
   const dots = [];
   const lines = [];
   const legs = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
@@ -65,7 +97,7 @@ function buildNeedle() {
         const joint = i === 0 || i === 20 || i === 28;
         dots.push({
           ...point,
-          color: joint ? GOLD : PURPLE,
+          color: joint ? colors.gold : colors.purple,
           size: joint ? 1.7 : 1.25,
           layer: 1,
         });
@@ -78,7 +110,7 @@ function buildNeedle() {
     const y = -1.18 + (i / 22) * 1.5;
     const radius = 0.038;
     if (i % 4 === 0) {
-      const band = ring(y, 0.055, 12, SLATE, 1.05, 2);
+      const band = ring(y, 0.055, 12, colors.slate, 1.05, 2);
       dots.push(...band.dots);
       lines.push(band.line);
     }
@@ -87,7 +119,7 @@ function buildNeedle() {
         x: Math.cos(angle) * radius,
         y,
         z: Math.sin(angle) * radius,
-        color: SLATE,
+        color: colors.slate,
         size: 1.05,
         layer: 2,
       });
@@ -99,18 +131,18 @@ function buildNeedle() {
   });
 
   const profile = [
-    { y: 0.34, r: 0.28, color: SLATE },
-    { y: 0.4, r: 0.55, color: PURPLE },
-    { y: 0.46, r: 0.8, color: GOLD },
-    { y: 0.52, r: 0.74, color: SLATE },
-    { y: 0.6, r: 0.7, color: SLATE },
-    { y: 0.66, r: 0.58, color: PURPLE },
-    { y: 0.72, r: 0.36, color: GOLD },
-    { y: 0.78, r: 0.2, color: SLATE },
-    { y: 0.84, r: 0.07, color: SLATE },
+    { y: 0.34, r: 0.28, color: colors.slate },
+    { y: 0.4, r: 0.55, color: colors.purple },
+    { y: 0.46, r: 0.8, color: colors.gold },
+    { y: 0.52, r: 0.74, color: colors.slate },
+    { y: 0.6, r: 0.7, color: colors.slate },
+    { y: 0.66, r: 0.58, color: colors.purple },
+    { y: 0.72, r: 0.36, color: colors.gold },
+    { y: 0.78, r: 0.2, color: colors.slate },
+    { y: 0.84, r: 0.07, color: colors.slate },
   ];
   profile.forEach((level) => {
-    const band = ring(level.y, level.r, 40, level.color, level.color === GOLD ? 1.45 : 1.15, 3);
+    const band = ring(level.y, level.r, 40, level.color, level.color === colors.gold ? 1.45 : 1.15, 3);
     dots.push(...band.dots);
     lines.push(band.line);
   });
@@ -143,11 +175,11 @@ function buildNeedle() {
     const y = 0.84 + t * 0.62;
     spire.push({ x: 0, y, z: 0 });
     if (i % 6 === 0) {
-      const band = ring(y, 0.025 * (1 - t * 0.6), 8, SLATE, 1, 4);
+      const band = ring(y, 0.025 * (1 - t * 0.6), 8, colors.slate, 1, 4);
       dots.push(...band.dots);
       lines.push(band.line);
     }
-    dots.push({ x: 0, y, z: 0, color: SLATE, size: 1.1, layer: 4 });
+    dots.push({ x: 0, y, z: 0, color: colors.slate, size: 1.1, layer: 4 });
   }
   lines.push({ points: spire, layer: 4 });
   return { dots, lines };
@@ -176,9 +208,17 @@ function depthTone(z) {
   return Math.min(1, Math.max(0, (z + 1.15) / 2.3));
 }
 
+function layerLift(layer, settle) {
+  const remain = 1 - settle;
+  if (layer === 1) return remain * 0.025;
+  if (layer === 2) return remain * 0.045;
+  if (layer === 3) return remain * 0.07;
+  return remain * 0.1;
+}
+
 export function mountLamb(canvas, tip) {
   const ctx = canvas.getContext("2d");
-  const model = buildNeedle();
+  let model = buildNeedle();
   let problems = [];
   let frame = 0;
   let running = true;
@@ -199,6 +239,7 @@ export function mountLamb(canvas, tip) {
   let targetParallaxYaw = 0;
   let targetParallaxPitch = 0;
   let pointerKind = "mouse";
+  let scrollProgress = reduce ? 1 : 0;
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -220,15 +261,25 @@ export function mountLamb(canvas, tip) {
   }
 
   function assembly(now) {
-    if (reduce) return { legs: 1, core: 1, saucer: 1, spire: 1, nodes: 1, done: true };
+    if (reduce) return { legs: 1, core: 1, saucer: 1, spire: 1, nodes: 1, done: true, settle: 1 };
     const elapsed = now - born;
+    const settle = easeOut(scrollProgress);
+    const intro = {
+      legs: stageAlpha(elapsed, 0, 520),
+      core: stageAlpha(elapsed, 70, 640),
+      saucer: stageAlpha(elapsed, 260, 880),
+      spire: stageAlpha(elapsed, 440, 1020),
+      nodes: stageAlpha(elapsed, 620, 1140),
+    };
+    const floor = 0.9 + settle * 0.1;
     return {
-      legs: stageAlpha(elapsed, 0, 400),
-      core: stageAlpha(elapsed, 40, 460),
-      saucer: stageAlpha(elapsed, 300, 750),
-      spire: stageAlpha(elapsed, 480, 860),
-      nodes: stageAlpha(elapsed, 650, 950),
-      done: elapsed >= 950,
+      legs: Math.max(intro.legs, Math.min(1, floor + 0.06)),
+      core: Math.max(intro.core, floor),
+      saucer: Math.max(intro.saucer, floor),
+      spire: Math.max(intro.spire, 0.84 + settle * 0.16),
+      nodes: Math.max(intro.nodes, 0.92 + settle * 0.08),
+      done: elapsed >= 1140,
+      settle,
     };
   }
 
@@ -239,8 +290,16 @@ export function mountLamb(canvas, tip) {
     return built.spire;
   }
 
+  function lifted(point, layer, settle) {
+    if (reduce) return point;
+    return { ...point, y: point.y + layerLift(layer, settle) };
+  }
+
   function sweepY(now) {
     if (reduce) return null;
+    if (scrollProgress > 0.015 && scrollProgress < 0.985) {
+      return NEEDLE_LOW + easeOut(scrollProgress) * (NEEDLE_HIGH - NEEDLE_LOW);
+    }
     const phase = (now % SWEEP_MS) / SWEEP_MS;
     if (phase > 0.78) return null;
     return NEEDLE_LOW + (phase / 0.78) * (0.92 - NEEDLE_LOW);
@@ -309,8 +368,25 @@ export function mountLamb(canvas, tip) {
     };
   }
 
+  function drawGlow(width, height, view, built, colors) {
+    if (!colors.dark || built.saucer <= 0) return;
+    const deck = project(lifted({ x: 0, y: 0.52, z: 0 }, 3, built.settle), width, height, view.yaw, view.pitch);
+    const glow = ctx.createRadialGradient(deck.x, deck.y, 8, deck.x, deck.y, Math.min(width, height) * 0.28);
+    glow.addColorStop(0, "rgba(240, 215, 138, " + (0.28 + built.settle * 0.16) + ")");
+    glow.addColorStop(0.45, "rgba(212, 179, 106, 0.1)");
+    glow.addColorStop(1, "rgba(212, 179, 106, 0)");
+    ctx.save();
+    ctx.globalAlpha = built.saucer;
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(deck.x, deck.y, Math.min(width, height) * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function draw(now = performance.now()) {
     if (!running) return;
+    const colors = palette();
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     const width = canvas.width / ratio;
     const height = canvas.height / ratio;
@@ -322,17 +398,19 @@ export function mountLamb(canvas, tip) {
     const focus = hoverIndex >= 0 && !dragging ? 0.8 : 1;
     const nodes = nodesAt(width, height, view.time, view.yaw, view.pitch);
 
+    drawGlow(width, height, view, built, colors);
+
     const base = project({ x: 0, y: -1.32, z: 0 }, width, height, view.yaw, view.pitch);
     ctx.save();
     ctx.globalAlpha = (0.28 + built.legs * 0.42) * focus;
-    ctx.fillStyle = "rgba(61, 18, 76, 0.22)";
+    ctx.fillStyle = colors.shadow;
     ctx.beginPath();
     ctx.ellipse(base.x, base.y + 10, Math.min(width, height) * 0.16, 10, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
     model.lines.map((line) => {
-      const points = line.points.map((point) => project(point, width, height, view.yaw, view.pitch));
+      const points = line.points.map((point) => project(lifted(point, line.layer, built.settle), width, height, view.yaw, view.pitch));
       const z = points.reduce((sum, point) => sum + point.z, 0) / points.length;
       const y = line.points.reduce((sum, point) => sum + point.y, 0) / line.points.length;
       return { points, z, y, alpha: layerAlpha(line.layer, built) };
@@ -340,18 +418,18 @@ export function mountLamb(canvas, tip) {
       if (line.alpha <= 0) return;
       const tone = depthTone(line.z);
       const boost = sweepBoost(line.y, band);
-      const alpha = (0.14 + tone * 0.7) * line.alpha * focus;
+      const alpha = (colors.dark ? 0.22 + tone * 0.7 : 0.14 + tone * 0.7) * line.alpha * focus;
       ctx.beginPath();
       line.points.forEach((point, index) => (index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y)));
       ctx.strokeStyle = boost > 0.04
-        ? "rgba(196, 161, 90, " + Math.min(0.92, alpha + boost * 0.38) + ")"
-        : "rgba(" + WIRE + ", " + alpha + ")";
+        ? "rgba(224, 194, 122, " + Math.min(0.95, alpha + boost * 0.42) + ")"
+        : "rgba(" + colors.wire + ", " + alpha + ")";
       ctx.lineWidth = 0.55 + tone * 0.85 + boost * 0.25;
       ctx.stroke();
     });
 
     model.dots.map((dot) => ({
-      ...project(dot, width, height, view.yaw, view.pitch),
+      ...project(lifted(dot, dot.layer, built.settle), width, height, view.yaw, view.pitch),
       color: dot.color,
       size: dot.size,
       modelY: dot.y,
@@ -361,7 +439,7 @@ export function mountLamb(canvas, tip) {
       const tone = depthTone(dot.z);
       const boost = sweepBoost(dot.modelY, band);
       ctx.globalAlpha = (0.22 + tone * 0.78) * dot.alpha * focus;
-      ctx.fillStyle = boost > 0.2 ? "#e7d7a4" : dot.color;
+      ctx.fillStyle = boost > 0.2 ? colors.sweep : dot.color;
       ctx.beginPath();
       ctx.arc(dot.x, dot.y, dot.size * (0.7 + tone * 0.42) + boost * 0.35, 0, Math.PI * 2);
       ctx.fill();
@@ -374,34 +452,40 @@ export function mountLamb(canvas, tip) {
       const elev = project({ x: 0.05, y: elevY, z: 0 }, width, height, view.yaw, view.pitch);
       ctx.save();
       ctx.globalAlpha = built.core * focus;
-      ctx.fillStyle = "#f4de9a";
+      ctx.fillStyle = colors.goldSoft;
       ctx.beginPath();
-      ctx.arc(elev.x, elev.y, 2.1, 0, Math.PI * 2);
+      ctx.arc(elev.x, elev.y, colors.dark ? 2.5 : 2.1, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
     if (built.spire > 0.2) {
-      const tipPoint = project({ x: 0, y: 1.46, z: 0 }, width, height, view.yaw, view.pitch);
+      const tipPoint = project(lifted({ x: 0, y: 1.46, z: 0 }, 4, built.settle), width, height, view.yaw, view.pitch);
       ctx.save();
       ctx.globalAlpha = built.spire * focus;
-      ctx.fillStyle = "#f8e7b0";
+      ctx.fillStyle = colors.dark ? "#f8e7b0" : "#f8e7b0";
       ctx.beginPath();
-      ctx.arc(tipPoint.x, tipPoint.y, 2.4, 0, Math.PI * 2);
+      ctx.arc(tipPoint.x, tipPoint.y, colors.dark ? 3 : 2.4, 0, Math.PI * 2);
       ctx.fill();
+      if (colors.dark) {
+        ctx.globalAlpha = built.spire * 0.35 * focus;
+        ctx.beginPath();
+        ctx.arc(tipPoint.x, tipPoint.y, 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
 
     let active = null;
     nodes.forEach((node) => {
       if (built.nodes <= 0) return;
-      const color = STATUS_COLOR[node.problem.status] || STATUS_COLOR.Added;
+      const color = colors.status[node.problem.status] || colors.status.Added;
       const solved = node.problem.status === "Solved";
       const boost = solved ? sweepBoost(node.point.y, band) : 0;
       const hovered = node.index === hoverIndex && !dragging;
       ctx.save();
       ctx.globalAlpha = built.nodes * (hovered ? 1 : focus);
-      ctx.fillStyle = boost > 0.15 ? "#2fbf74" : color;
+      ctx.fillStyle = boost > 0.15 ? colors.solvedBoost : color;
       ctx.beginPath();
       ctx.arc(node.x, node.y, 4.4 + boost * 0.7, 0, Math.PI * 2);
       ctx.fill();
@@ -422,7 +506,7 @@ export function mountLamb(canvas, tip) {
       const anchorX = tipRect.left - canvasRect.left + Math.min(18, tipRect.width / 2);
       const anchorY = tipRect.top - canvasRect.top + tipRect.height;
       ctx.save();
-      ctx.strokeStyle = "rgba(61, 18, 76, 0.55)";
+      ctx.strokeStyle = colors.tip;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(active.x, active.y);
@@ -440,7 +524,8 @@ export function mountLamb(canvas, tip) {
     const coasting = Math.abs(yawVelocity) > 0.0002 || Math.abs(pitchVelocity) > 0.0002;
     const assembling = !assembly(now).done;
     const settling = Math.abs(targetParallaxYaw - parallaxYaw) > 0.0004 || Math.abs(targetParallaxPitch - parallaxPitch) > 0.0004;
-    if (!reduce || dragging || coasting || assembling || settling || hoverIndex >= 0) raf = requestAnimationFrame(loop);
+    const scrolling = !reduce && scrollProgress > 0 && scrollProgress < 1;
+    if (!reduce || dragging || coasting || assembling || settling || scrolling || hoverIndex >= 0) raf = requestAnimationFrame(loop);
     else raf = 0;
   }
 
@@ -563,6 +648,12 @@ export function mountLamb(canvas, tip) {
     ensureLoop();
   }
 
+  function onTheme() {
+    model = buildNeedle();
+    if (reduce && !raf) draw();
+    else ensureLoop();
+  }
+
   resize();
   canvas.addEventListener("pointerdown", onDown);
   canvas.addEventListener("pointermove", onMove);
@@ -570,10 +661,16 @@ export function mountLamb(canvas, tip) {
   canvas.addEventListener("pointercancel", onUp);
   canvas.addEventListener("pointerleave", onLeave);
   window.addEventListener("resize", resize);
+  window.addEventListener("themechange", onTheme);
   ensureLoop();
   if (reduce) draw();
   return {
     setProblems(next) { problems = next; if (reduce && !raf) draw(); else ensureLoop(); },
+    setScrollProgress(next) {
+      scrollProgress = reduce ? 1 : Math.min(1, Math.max(0, next));
+      if (reduce && !raf) draw();
+      else ensureLoop();
+    },
     destroy() {
       running = false;
       if (raf) cancelAnimationFrame(raf);
@@ -584,6 +681,7 @@ export function mountLamb(canvas, tip) {
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.classList.remove("is-grabbing");
       window.removeEventListener("resize", resize);
+      window.removeEventListener("themechange", onTheme);
     },
   };
 }
