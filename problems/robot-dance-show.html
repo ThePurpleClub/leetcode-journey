@@ -60,21 +60,44 @@
     <div class="explain-grid">
       <section class="explain-card robot-show" aria-labelledby="watch-title">
         <h2 id="watch-title">Watch it run</h2>
+        <form class="own" id="own" novalidate aria-labelledby="own-title">
+          <b class="own-title" id="own-title">Try your own teams</b>
+          <p id="own-help">Type how many robots are in each team, up to 6 in total.</p>
+          <div class="own-row">
+            <div class="own-team team-a">
+              <label for="own-m">Team A (m)</label>
+              <input id="own-m" type="text" inputmode="numeric" autocomplete="off" value="1" aria-describedby="own-help own-error">
+            </div>
+            <div class="own-team team-b">
+              <label for="own-n">Team B (n)</label>
+              <input id="own-n" type="text" inputmode="numeric" autocomplete="off" value="1" aria-describedby="own-help own-error">
+            </div>
+            <div class="own-team team-c">
+              <label for="own-k">Team C (k)</label>
+              <input id="own-k" type="text" inputmode="numeric" autocomplete="off" value="2" aria-describedby="own-help own-error">
+            </div>
+            <button type="submit">Run</button>
+          </div>
+          <div id="own-error" role="alert"></div>
+          <div class="own-more">
+            <button type="button" data-case="1,1,1">robotDance(1, 1, 1)</button>
+            <button type="button" data-case="1,1,2">robotDance(1, 1, 2)</button>
+            <button type="button" data-case="1,1,3">robotDance(1, 1, 3)</button>
+            <button type="button" id="own-random">Pick teams for me</button>
+          </div>
+        </form>
         <p class="example" id="example"></p>
-        <div class="cases" role="group" aria-label="Pick an example">
-          <button type="button" data-case="1,1,1">robotDance(1, 1, 1)</button>
-          <button type="button" data-case="1,1,2">robotDance(1, 1, 2)</button>
-          <button type="button" data-case="1,1,3">robotDance(1, 1, 3)</button>
-        </div>
         <div class="teams" id="teams"></div>
         <svg class="stage" id="stage" viewBox="0 0 460 396" role="img">
-          <text class="stage-title" x="230" y="16">The boss wants</text>
           <g id="spots"></g>
           <g id="robots"></g>
-          <path class="cart" d="M186 344H274L266 376H194Z"/>
-          <circle class="wheel" cx="206" cy="383" r="8"/>
-          <circle class="wheel" cx="254" cy="383" r="8"/>
-          <text class="cart-name" id="cart-name" x="230" y="366">cart</text>
+          <g id="middle">
+            <text class="stage-title" x="230" y="16">The boss wants</text>
+            <path class="cart" d="M186 344H274L266 376H194Z"/>
+            <circle class="wheel" cx="206" cy="383" r="8"/>
+            <circle class="wheel" cx="254" cy="383" r="8"/>
+            <text class="cart-name" id="cart-name" x="230" y="366">cart</text>
+          </g>
           <text class="stage-title" x="70" y="318">moves</text>
           <text class="move-count" id="move-count" x="70" y="362">0</text>
         </svg>
