@@ -335,7 +335,7 @@ h1 {
   position: absolute;
   z-index: 0;
   left: 50%;
-  bottom: 42px;
+  bottom: 30px;
   width: 42%;
   height: 28px;
   transform: translateX(-50%);
