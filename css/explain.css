@@ -221,6 +221,7 @@
 .controls .count { color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
 
 .code { margin: 16px 0; padding: 12px 0; overflow-x: auto; border-radius: 12px; background: var(--code-bg); font: 400 0.84rem/1.7 var(--mono); font-variant-ligatures: none; tab-size: 4; }
+.code-tall { position: relative; max-height: 660px; overflow-y: auto; font-size: 0.78rem; }
 .code code { display: block; min-width: max-content; font: inherit; }
 .code .line { display: block; min-height: 1.7em; padding: 0 16px 0 12px; border-left: 4px solid transparent; transition: background 350ms; }
 .code .line.is-on { border-left-color: var(--primary-bg); background: var(--nav-hover); }

@@ -55,7 +55,7 @@
       <span class="pill pill-added">Added</span>
       <a class="leetcode-link" href="https://www.fastprep.io/problems/nvidia-robot-dance-show" target="_blank" rel="noopener noreferrer">Open on FastPrep</a>
     </div>
-    <p class="explain-ask">Robots stand in a full line: team A, then team B, then team C. The boss wants team C first and team A last, with each team keeping its own order. A robot can only move into an empty spot or into a cart that holds one robot. Find the fewest moves needed.</p>
+    <p class="explain-ask">Robots stand in a full line: team A, then team B, then team C. The boss wants team C first and team A last, with each team keeping its own order. A robot can only move into an empty spot or onto a cart that holds one robot. Find the fewest moves needed.</p>
 
     <div class="explain-grid">
       <section class="explain-card robot-show" aria-labelledby="watch-title">
@@ -115,42 +115,78 @@
 
       <section class="explain-card" aria-labelledby="answer-title">
         <h2 id="answer-title">Answer</h2>
-        <p>Put the first robot that is in the wrong spot in the cart. Now there is an empty spot. Keep asking "who belongs here?" and move that robot in, which empties another spot. When the answer is the robot in the cart, it goes home. Then look for the next robot in the wrong spot, and count every move.</p>
-        <pre class="code" tabindex="0" aria-label="Java solution"><code id="code"><span class="line">class Solution {
-</span><span class="line">    int m, n, k;  <span class="note">// sizes of teams A, B and C</span>
+        <p>Put the first robot that is in the wrong spot on the cart. Now there is an empty spot. Keep asking "who belongs here?" and move that robot in, which empties another spot. When the answer is the robot on the cart, it goes home. Then look for the next robot in the wrong spot, and count every move.</p>
+        <pre class="code code-tall" tabindex="0" aria-label="Java solution"><code id="code"><span class="line">class Solution {
+</span><span class="line">    int sizeA, sizeB, sizeC;
 </span><span class="line">
 </span><span class="line">    public int robotDance(int m, int n, int k) {
-</span><span class="line">        this.m = m; this.n = n; this.k = k;
-</span><span class="line">        int total = m + n + k;
-</span><span class="line">        boolean[] done = new boolean[total];
+</span><span class="line">        sizeA = m;
+</span><span class="line">        sizeB = n;
+</span><span class="line">        sizeC = k;
+</span><span class="line">
+</span><span class="line">        int totalRobots = m + n + k;
 </span><span class="line">        int moves = 0;
 </span><span class="line">
-</span><span class="line">        for (int i = 0; i &lt; total; i++) {
-</span><span class="line">            if (done[i] || ideal(i) == i) continue;
+</span><span class="line">        <span class="note">// Keep track of positions that are already sorted</span>
+</span><span class="line">        boolean[] sorted = new boolean[totalRobots];
 </span><span class="line">
-</span><span class="line">            int cart = i;   <span class="note">// goes in the cart</span>
-</span><span class="line">            moves++;
-</span><span class="line">            int empty = i;  <span class="note">// its spot is now empty</span>
-</span><span class="line">
-</span><span class="line">            while (ideal(empty) != cart) {
-</span><span class="line">                int robot = ideal(empty);
-</span><span class="line">                done[empty] = true;
-</span><span class="line">                moves++;        <span class="note">// that robot walks in</span>
-</span><span class="line">                empty = robot;  <span class="note">// its old spot</span>
+</span><span class="line">        for (int position = 0; position &lt; totalRobots; position++) {
+</span><span class="line">            <span class="note">// Skip positions we have already fixed</span>
+</span><span class="line">            if (sorted[position]) {
+</span><span class="line">                continue;
 </span><span class="line">            }
 </span><span class="line">
-</span><span class="line">            done[empty] = true;
-</span><span class="line">            moves++;  <span class="note">// the cart robot goes home</span>
+</span><span class="line">            <span class="note">// Skip robots already in the correct position</span>
+</span><span class="line">            if (findCorrectRobot(position) == position) {
+</span><span class="line">                continue;
+</span><span class="line">            }
+</span><span class="line">
+</span><span class="line">            <span class="note">// Step 1: Put the current robot onto the cart</span>
+</span><span class="line">            int robotOnCart = position;
+</span><span class="line">            moves++;
+</span><span class="line">
+</span><span class="line">            <span class="note">// Step 2: Its original position is now empty</span>
+</span><span class="line">            int emptySpot = position;
+</span><span class="line">
+</span><span class="line">            <span class="note">// Step 3: Find who belongs in the empty spot</span>
+</span><span class="line">            int correctRobot = findCorrectRobot(emptySpot);
+</span><span class="line">
+</span><span class="line">            <span class="note">// Step 4: Keep filling the empty spot</span>
+</span><span class="line">            while (correctRobot != robotOnCart) {
+</span><span class="line">                <span class="note">// Move the correct robot in</span>
+</span><span class="line">                moves++;
+</span><span class="line">
+</span><span class="line">                <span class="note">// This position is now correct</span>
+</span><span class="line">                sorted[emptySpot] = true;
+</span><span class="line">
+</span><span class="line">                <span class="note">// The robot's old position is now empty</span>
+</span><span class="line">                emptySpot = correctRobot;
+</span><span class="line">
+</span><span class="line">                <span class="note">// Find the next robot we need</span>
+</span><span class="line">                correctRobot = findCorrectRobot(emptySpot);
+</span><span class="line">            }
+</span><span class="line">
+</span><span class="line">            <span class="note">// Step 5: The cart robot takes the last spot</span>
+</span><span class="line">            moves++;
+</span><span class="line">            sorted[emptySpot] = true;
 </span><span class="line">        }
 </span><span class="line">
 </span><span class="line">        return moves;
 </span><span class="line">    }
 </span><span class="line">
-</span><span class="line">    <span class="note">// Which robot belongs in this spot?</span>
-</span><span class="line">    int ideal(int spot) {
-</span><span class="line">        if (spot &lt; k) return spot + m + n;      <span class="note">// C</span>
-</span><span class="line">        if (spot &lt; k + n) return spot - k + m;  <span class="note">// B</span>
-</span><span class="line">        return spot - k - n;                    <span class="note">// A</span>
+</span><span class="line">    <span class="note">// Find the original position of the robot</span>
+</span><span class="line">    <span class="note">// that should be standing at the given position</span>
+</span><span class="line">    int findCorrectRobot(int position) {
+</span><span class="line">        if (position &lt; sizeC) {
+</span><span class="line">            <span class="note">// Group C should stand at the beginning</span>
+</span><span class="line">            return sizeA + sizeB + position;
+</span><span class="line">        } else if (position &lt; sizeC + sizeB) {
+</span><span class="line">            <span class="note">// Group B should stand in the middle</span>
+</span><span class="line">            return sizeA + (position - sizeC);
+</span><span class="line">        } else {
+</span><span class="line">            <span class="note">// Group A should stand at the end</span>
+</span><span class="line">            return position - sizeC - sizeB;
+</span><span class="line">        }
 </span><span class="line">    }
 </span><span class="line">}
 </span></code></pre>

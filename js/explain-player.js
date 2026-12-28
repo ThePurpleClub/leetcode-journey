@@ -21,6 +21,7 @@ export function mountPlayer(steps, draw) {
     const position = `Step ${index + 1} of ${steps.length}`;
     draw(step);
     lines.forEach((line, i) => line.classList.toggle("is-on", step.lines.includes(i + 1)));
+    followCode();
     byId("values").replaceChildren(...step.values.map((text) => {
       const chip = document.createElement("span");
       chip.textContent = text;
@@ -34,6 +35,19 @@ export function mountPlayer(steps, draw) {
     byId("next").disabled = index === last;
     byId("play").disabled = last === 0;
     byId("play").textContent = timer ? "Pause" : index === last && last > 0 ? "Replay" : "Play";
+  }
+
+  // Keeps the running lines in view when the code box is shorter than the code.
+  function followCode() {
+    const box = byId("code").parentElement;
+    if (box.scrollHeight <= box.clientHeight) return;
+    const on = lines.filter((line) => line.classList.contains("is-on"));
+    if (!on.length) return;
+    const top = on[0].offsetTop;
+    const bottom = on[on.length - 1].offsetTop + on[on.length - 1].offsetHeight;
+    if (top < box.scrollTop || bottom > box.scrollTop + box.clientHeight) {
+      box.scrollTop = (top + bottom - box.clientHeight) / 2;
+    }
   }
 
   function stop() {

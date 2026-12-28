@@ -12,8 +12,8 @@ function robotNames({ m, n, k }) {
   return [...team("A", m), ...team("B", n), ...team("C", k)];
 }
 
-// Same as ideal() in the Java: which robot belongs in this spot?
-function idealRobot({ m, n, k }, spot) {
+// Same as findCorrectRobot() in the Java: which robot belongs in this spot?
+function correctRobotFor({ m, n, k }, spot) {
   if (spot < k) return spot + m + n;
   if (spot < k + n) return spot - k + m;
   return spot - k - n;
@@ -25,65 +25,70 @@ function idealRobot({ m, n, k }, spot) {
 function buildSteps(sizes) {
   const steps = [];
   const names = robotNames(sizes);
-  const ideal = (spot) => idealRobot(sizes, spot);
+  const findCorrectRobot = (position) => correctRobotFor(sizes, position);
   const at = names.map((_, robot) => robot);
-  const done = names.map(() => false);
+  const sorted = names.map(() => false);
   const home = names.map(() => false);
   let moves = 0;
   const value = (label, robot) => `${label} = ${robot} (${names[robot]})`;
   const add = (lines, text, values, { here = -1, empty = -1, asked = "?", hopper = -1 } = {}) => steps.push({
     lines, text, moves, here, empty, asked, hopper, index: steps.length,
-    at: [...at], done: [...done], home: [...home],
+    at: [...at], sorted: [...sorted], home: [...home],
     values: [...values, `moves = ${moves}`],
   });
 
-  add([5, 6, 7, 8], `There ${names.length === 1 ? "is 1 robot" : `are ${names.length} robots`} in line and no moves yet. The code calls each robot by the spot it starts in, so ${names[0]} is robot 0.`,
-    [`total = ${names.length}`]);
+  add([5, 6, 7, 9, 10, 13], `There ${names.length === 1 ? "is 1 robot" : `are ${names.length} robots`} in line and no moves yet. The code calls each robot by the spot it starts in, so ${names[0]} is robot 0.`,
+    [`totalRobots = ${names.length}`]);
 
-  for (let i = 0; i < names.length; i += 1) {
-    const round = `i = ${i}`;
-    if (done[i]) {
-      add([10, 11], `Spot ${i} is already done, so skip it.`, [round], { here: i });
+  for (let position = 0; position < names.length; position += 1) {
+    const round = `position = ${position}`;
+    if (sorted[position]) {
+      add([15, 17, 18], `Spot ${position} is already sorted, so skip it.`, [round, `sorted[${position}] = true`], { here: position });
       continue;
     }
-    if (ideal(i) === i) {
-      home[i] = true;
-      add([10, 11], `${names[i]} already stands where it belongs, in spot ${i}, so skip it.`, [round, value("ideal(i)", i)], { here: i });
+    const owner = findCorrectRobot(position);
+    if (owner === position) {
+      home[position] = true;
+      add([15, 22, 23], `${names[position]} already stands where it belongs, in spot ${position}, so skip it.`, [round, value("findCorrectRobot(position)", owner)], { here: position });
       continue;
     }
-    add([10, 11], `Look at spot ${i}. ${names[i]} stands here, but ${names[ideal(i)]} belongs here. So ${names[i]} has to move.`,
-      [round, value("ideal(i)", ideal(i))], { here: i });
+    add([15, 22], `Look at spot ${position}. ${names[position]} stands here, but ${names[owner]} belongs here. So ${names[position]} has to move.`,
+      [round, value("findCorrectRobot(position)", owner)], { here: position });
 
-    const cart = i;
-    let empty = i;
-    at[cart] = "cart";
+    const robotOnCart = position;
+    let emptySpot = position;
+    at[robotOnCart] = "cart";
     moves += 1;
-    const state = () => [round, value("cart", cart), `empty = ${empty}`];
-    add([13, 14, 15], `Every spot is full, so ${names[cart]} gets in the cart. That is 1 move, and spot ${empty} is now empty.`, state(), { empty });
+    const state = () => [round, value("robotOnCart", robotOnCart), `emptySpot = ${emptySpot}`];
+    add([27, 28, 31], `Every spot is full, so ${names[robotOnCart]} gets on the cart. That is 1 move, and spot ${emptySpot} is now empty.`, state(), { empty: emptySpot });
 
-    while (ideal(empty) !== cart) {
-      const robot = ideal(empty);
-      const target = empty;
-      add([17], `Who belongs in empty spot ${empty}? ${names[robot]}. It is not the robot in the cart, so keep going.`,
-        [...state(), value("ideal(empty)", robot)], { empty, asked: names[robot] });
-      at[robot] = target;
-      done[target] = true;
-      home[robot] = true;
+    // The Java looks up the next robot in two places: before the loop, then at the end of each round.
+    let correctRobot = findCorrectRobot(emptySpot);
+    let lookup = 34;
+    while (correctRobot !== robotOnCart) {
+      add([lookup, 37], `Who belongs in empty spot ${emptySpot}? ${names[correctRobot]}. It is not the robot on the cart, so keep going.`,
+        [...state(), value("correctRobot", correctRobot)], { empty: emptySpot, asked: names[correctRobot] });
+      const target = emptySpot;
+      at[correctRobot] = target;
+      sorted[target] = true;
+      home[correctRobot] = true;
       moves += 1;
-      empty = robot;
-      add([18, 19, 20, 21], `${names[robot]} goes to spot ${target}. That is 1 more move. Its old spot, spot ${empty}, is now empty.`,
-        [...state(), value("robot", robot)], { empty, hopper: robot });
+      emptySpot = correctRobot;
+      add([39, 42, 45], `${names[correctRobot]} goes to spot ${target}. That is 1 more move. Its old spot, spot ${emptySpot}, is now empty.`,
+        [...state(), value("correctRobot", correctRobot)], { empty: emptySpot, hopper: correctRobot });
+      correctRobot = findCorrectRobot(emptySpot);
+      lookup = 48;
     }
-    add([17], `Who belongs in empty spot ${empty}? ${names[cart]}, the robot in the cart. So the loop stops.`,
-      [...state(), value("ideal(empty)", cart)], { empty, asked: names[cart] });
+    add([lookup, 37], `Who belongs in empty spot ${emptySpot}? ${names[correctRobot]}, the robot on the cart. So the loop stops.`,
+      [...state(), value("correctRobot", correctRobot)], { empty: emptySpot, asked: names[correctRobot] });
 
-    at[cart] = empty;
-    done[empty] = true;
-    home[cart] = true;
+    at[robotOnCart] = emptySpot;
+    sorted[emptySpot] = true;
+    home[robotOnCart] = true;
     moves += 1;
-    add([24, 25], `${names[cart]} leaves the cart and goes home to spot ${empty}. That is 1 more move.`, state());
+    add([52, 53], `${names[robotOnCart]} leaves the cart and goes home to spot ${emptySpot}. That is 1 more move.`, state());
   }
-  add([28], `Every robot is where the boss wants it. Return moves, which is ${moves}.`, []);
+  add([56], `Every robot is where the boss wants it. Return moves, which is ${moves}.`, []);
   return steps;
 }
 
@@ -121,7 +126,7 @@ const spotX = (spot) => center + (spot - (names.length - 1) / 2) * spotGap;
 function setScene(sizes, answer) {
   const { m, n, k } = sizes;
   names = robotNames(sizes);
-  wanted = names.map((_, spot) => names[idealRobot(sizes, spot)]);
+  wanted = names.map((_, spot) => names[correctRobotFor(sizes, spot)]);
   spotGap = names.length > 5 ? 80 : 88;
   const width = Math.max(460, names.length * spotGap + 20);
   center = width / 2;
@@ -172,9 +177,9 @@ function draw(step) {
   spots.forEach((node, spot) => {
     node.classList.toggle("is-here", spot === step.here || spot === step.empty);
     node.classList.toggle("is-empty", spot === step.empty);
-    node.classList.toggle("is-done", step.done[spot]);
+    node.classList.toggle("is-done", step.sorted[spot]);
     node.querySelector(".gap text").textContent = step.asked;
-    node.querySelector(".spot-name").textContent = (step.done[spot] ? "✓ " : "") + "spot " + spot;
+    node.querySelector(".spot-name").textContent = (step.sorted[spot] ? "✓ " : "") + "spot " + spot;
   });
   robots.forEach((node, robot) => {
     const inCart = step.at[robot] === "cart";
