@@ -134,6 +134,8 @@ export function mountList(buildSteps) {
     if (!button) return;
     pos = Number(button.dataset.target);
     markTarget();
+    // Counts as an edit, so any message about the old choice goes away.
+    button.dispatchEvent(new Event("input", { bubbles: true }));
   });
   const load = mountInput({
     example: EXAMPLE,
