@@ -28,6 +28,12 @@ function pill(text, kind) {
 
 function problemLink(problem) {
   const label = "#" + problem.number + " " + problem.title;
+  if (problem.explainer) {
+    return el("a", { class: "problem-link has-explainer", href: problem.explainer }, [
+      el("span", { text: label }),
+      el("span", { class: "watch-tag", text: "Watch and learn" }),
+    ]);
+  }
   const href = safeHttpUrl(problem.url);
   if (!href) return el("span", { class: "problem-link", text: label });
   return el("a", { class: "problem-link", href, target: "_blank", rel: "noopener noreferrer", text: label });
@@ -416,6 +422,10 @@ function render(problems) {
   setupScroll(lamb);
   setupJourneyMotion();
   playHeroCounts(summary);
+  // The sections above the table render after load, so land on the right spot again.
+  if (window.location.hash === "#problems") {
+    document.getElementById("problems").scrollIntoView({ behavior: "instant" });
+  }
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const hero = document.getElementById("hero-ring");
     if (hero && hero.dataset.offset) hero.style.strokeDashoffset = hero.dataset.offset;
