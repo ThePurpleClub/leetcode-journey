@@ -4,11 +4,29 @@
   --fast-bg: #e3bd62;
   --fast-ink: #2a2030;
   --code-bg: #f6f0ea;
+  --land: #d9c7a8;
+  --land-ink: #2a2030;
+  --water: #dcebf5;
+  --water-ink: #4c6475;
+  --isle-1: #3d124c;
+  --isle-2: #e3bd62;
+  --isle-3: #1a7a48;
+  --isle-4: #b8481a;
+  --isle-ink: #fff;
 }
 [data-theme="dark"] {
   --fast-bg: #b98aff;
   --fast-ink: #141a00;
   --code-bg: #0a0c08;
+  --land: #4f5d38;
+  --land-ink: #f7fceb;
+  --water: #0f1a24;
+  --water-ink: #7e93a3;
+  --isle-1: #c8ff00;
+  --isle-2: #b98aff;
+  --isle-3: #00ffb2;
+  --isle-4: #ffb52e;
+  --isle-ink: #141a00;
 }
 
 .explain { padding: 96px 0 24px; }
@@ -31,6 +49,16 @@
 .slots b { display: grid; place-items: center; height: 50px; border: 3px solid transparent; border-radius: 10px; background: var(--next-bg); font: 600 1.3rem var(--mono); transition: background 350ms, color 350ms, border-color 350ms; }
 .slots .is-read b { border-color: var(--primary-bg); }
 .slots .is-answer b { background: var(--primary-bg); color: var(--primary-ink); }
+
+.land-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; max-width: 322px; margin: 20px auto; }
+.land-grid span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 10px; font: 600 1.1rem var(--mono); transition: background 350ms, color 350ms; }
+.land-grid .land { background: var(--land); color: var(--land-ink); }
+.land-grid .water { background: var(--water); color: var(--water-ink); }
+.land-grid .isle-1 { background: var(--isle-1); color: var(--isle-ink); }
+.land-grid .isle-2 { background: var(--isle-2); color: var(--fast-ink); }
+.land-grid .isle-3 { background: var(--isle-3); color: var(--isle-ink); }
+.land-grid .isle-4 { background: var(--isle-4); color: var(--isle-ink); }
+.land-grid .is-here { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 .graph { display: block; width: 100%; margin: 14px 0 10px; }
 .graph .edge { fill: none; stroke: var(--muted); stroke-width: 3; }
@@ -68,6 +96,8 @@
 .cost div { padding: 12px 16px; border-radius: 12px; background: var(--next-bg); }
 .cost dt { color: var(--muted); font-size: 0.82rem; }
 .cost dd { margin: 0; font-size: 1.2rem; font-weight: 700; }
+
+.explain-card > .cost-key { margin-top: 10px; color: var(--muted); font-size: 0.88rem; }
 
 @media (max-width: 860px) {
   .explain-grid { grid-template-columns: minmax(0, 1fr); }

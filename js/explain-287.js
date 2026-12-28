@@ -1,10 +1,7 @@
-import { initTheme } from "./theme.js";
+import { mountPlayer } from "./explain-player.js";
 
 const NUMS = [1, 3, 4, 2, 2];
 const NODE_X = [45, 150, 370, 255, 520];
-const STEP_MS = 1700;
-const SPEEDS = [1, 2, 0.5];
-const byId = (id) => document.getElementById(id);
 
 // Runs the Java solution on NUMS and records one frame per visible move.
 // `lines` are the 1-based lines of the solution shown on the page.
@@ -13,7 +10,9 @@ function buildSteps(nums) {
   let slow = nums[0];
   let fast = nums[0];
   let part = "Part 1: find a meeting point";
-  const add = (lines, read, text, done = false) => steps.push({ lines, read, text, done, part, slow, fast });
+  const add = (lines, read, text, done = false) => steps.push({
+    lines, read, text, done, slow, fast, values: [part, "slow = " + slow, "fast = " + fast],
+  });
 
   add([3, 4], 0, `Both pointers start at nums[0], which is ${slow}.`);
   let round = 0;
@@ -54,14 +53,8 @@ function buildSteps(nums) {
   return steps;
 }
 
-const steps = buildSteps(NUMS);
-const last = steps.length - 1;
-const slots = [...byId("slots").children];
+const slots = [...document.getElementById("slots").children];
 const nodes = [...document.querySelectorAll(".node")];
-const lines = [...byId("code").querySelectorAll(".line")];
-let index = 0;
-let speed = 0;
-let timer = 0;
 
 function place(marker, node, y) {
   // Nodes 2 and 4 sit on the loop, so their labels shift aside to keep the arrows visible.
@@ -69,75 +62,12 @@ function place(marker, node, y) {
   marker.style.transform = `translate(${NODE_X[node] + shift}px, ${y}px)`;
 }
 
-function show() {
-  const step = steps[index];
-  place(byId("slow"), step.slow, 70);
-  place(byId("fast"), step.fast, 160);
+mountPlayer(buildSteps(NUMS), (step) => {
+  place(document.getElementById("slow"), step.slow, 70);
+  place(document.getElementById("fast"), step.fast, 160);
   slots.forEach((slot, i) => {
     slot.classList.toggle("is-read", !step.done && i === step.read);
     slot.classList.toggle("is-answer", step.done && NUMS[i] === step.fast);
   });
   nodes.forEach((node) => node.classList.toggle("is-answer", step.done && Number(node.dataset.node) === step.fast));
-  lines.forEach((line, i) => line.classList.toggle("is-on", step.lines.includes(i + 1)));
-  byId("values").replaceChildren(...[step.part, "slow = " + step.slow, "fast = " + step.fast].map((text) => {
-    const chip = document.createElement("span");
-    chip.textContent = text;
-    return chip;
-  }));
-  byId("caption").textContent = step.text;
-  byId("count").textContent = `Step ${index + 1} of ${steps.length}`;
-  byId("step").value = String(index);
-  byId("step").setAttribute("aria-valuetext", `Step ${index + 1} of ${steps.length}`);
-  byId("prev").disabled = index === 0;
-  byId("next").disabled = index === last;
-  byId("play").textContent = timer ? "Pause" : index === last ? "Replay" : "Play";
-}
-
-function stop() {
-  clearTimeout(timer);
-  timer = 0;
-  byId("caption").setAttribute("aria-live", "polite");
-}
-
-function schedule() {
-  timer = setTimeout(() => {
-    index += 1;
-    if (index === last) stop();
-    else schedule();
-    show();
-  }, STEP_MS / SPEEDS[speed]);
-}
-
-function goTo(next) {
-  stop();
-  index = Math.min(last, Math.max(0, next));
-  show();
-}
-
-byId("play").addEventListener("click", () => {
-  if (timer) {
-    stop();
-  } else {
-    if (index === last) index = 0;
-    byId("caption").setAttribute("aria-live", "off");
-    schedule();
-  }
-  show();
 });
-byId("prev").addEventListener("click", () => goTo(index - 1));
-byId("next").addEventListener("click", () => goTo(index + 1));
-byId("step").addEventListener("input", (event) => goTo(Number(event.target.value)));
-byId("speed").addEventListener("click", () => {
-  speed = (speed + 1) % SPEEDS.length;
-  const label = SPEEDS[speed] + "×";
-  byId("speed").textContent = label;
-  byId("speed").setAttribute("aria-label", `Speed ${label}. Change speed`);
-  if (timer) {
-    clearTimeout(timer);
-    schedule();
-  }
-});
-
-byId("step").max = String(last);
-initTheme();
-show();

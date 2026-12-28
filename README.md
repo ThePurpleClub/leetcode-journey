@@ -19,7 +19,9 @@ An activity heatmap card sits below the grid. The full problem table follows, wi
 
 ## Problem explainers
 
-A problem can have its own page with the solution, its time and space complexity, and a step-by-step animation. [#287 Find the Duplicate Number](problems/287.html) is the first one. Its title in the table shows **Watch and learn** and opens that page. The page is `problems/287.html`, its animation is `js/explain-287.js`, and the shared styles are in `css/explain.css`.
+A problem can have its own page with the solution, its time and space complexity, and a step-by-step animation. The first two are [#287 Find the Duplicate Number](problems/287.html) and [#200 Number of Islands](problems/200.html). Their titles in the table show **Watch and learn** and open those pages.
+
+Each page is `problems/<number>.html` with its animation in `js/explain-<number>.js`. The step controls are shared in `js/explain-player.js`, and the styles are in `css/explain.css`.
 
 ## Add or update a problem
 

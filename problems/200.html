@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbf7f2">
+  <title>#200 Number of Islands · DSA Journey</title>
+  <meta name="description" content="Number of Islands explained: a Java depth-first search with a step-by-step animation on a small grid.">
+  <link rel="canonical" href="https://thepurpleclub.github.io/leetcode-journey/problems/200.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      var theme = "light";
+      try {
+        var stored = localStorage.getItem("journey-theme");
+        if (stored === "light" || stored === "dark") theme = stored;
+        else if (window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+      } catch (error) {}
+      document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.style.colorScheme = theme;
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute("content", theme === "dark" ? "#0a0c08" : "#fbf7f2");
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/explain.css">
+</head>
+<body>
+  <nav class="pill-nav" id="pill-nav" aria-label="Page">
+    <a href="../#overview">Overview</a>
+    <a href="../#journey">Journey</a>
+    <a href="../#problems">Problems</a>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15.2 3.1a8.7 8.7 0 1 0 5.7 14.7 7.2 7.2 0 0 1-5.7-14.7z" fill="currentColor"/>
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.1" fill="currentColor"/>
+        <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/>
+        </g>
+      </svg>
+    </button>
+  </nav>
+
+  <main class="explain wrap">
+    <a class="back-link" href="../#problems">← All problems</a>
+    <div class="explain-title">
+      <h1>#200 Number of Islands</h1>
+      <span class="pill pill-medium">Medium</span>
+      <span class="pill pill-solved">Solved</span>
+      <a class="leetcode-link" href="https://leetcode.com/problems/number-of-islands/" target="_blank" rel="noopener noreferrer">Open on LeetCode</a>
+    </div>
+    <p class="explain-ask">Count the islands in a grid, where 1 is land, 0 is water, and land connects up, down, left and right.</p>
+
+    <div class="explain-grid">
+      <section class="explain-card" aria-labelledby="watch-title">
+        <h2 id="watch-title">Watch it run</h2>
+        <p class="example">Example: a 4 × 5 grid. Colors and numbers show which island each square joins.</p>
+        <div class="land-grid" id="grid" role="img" aria-label="A 4 by 5 grid with four islands: a 2 by 2 block at the top left, one square at the right of row 1, one square in the middle of row 2, and two squares at the bottom right">
+          <span class="land">1</span><span class="land">1</span><span class="water">0</span><span class="water">0</span><span class="water">0</span>
+          <span class="land">1</span><span class="land">1</span><span class="water">0</span><span class="water">0</span><span class="land">1</span>
+          <span class="water">0</span><span class="water">0</span><span class="land">1</span><span class="water">0</span><span class="water">0</span>
+          <span class="water">0</span><span class="water">0</span><span class="water">0</span><span class="land">1</span><span class="land">1</span>
+        </div>
+        <div class="values" id="values"></div>
+        <p class="caption" id="caption" aria-live="polite">Start scanning from the top left. No islands yet.</p>
+        <div class="controls">
+          <button type="button" id="prev" aria-label="Previous step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2L5 8l8 6zM3 2v12" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg></button>
+          <button type="button" class="play" id="play">Play</button>
+          <button type="button" id="next" aria-label="Next step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l8 6-8 6zM13 2v12" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg></button>
+          <input type="range" id="step" min="0" max="13" value="0" aria-label="Step">
+          <span class="count" id="count"></span>
+          <button type="button" id="speed" aria-label="Speed 1×. Change speed">1×</button>
+        </div>
+      </section>
+
+      <section class="explain-card" aria-labelledby="answer-title">
+        <h2 id="answer-title">Answer</h2>
+        <p>Scan the grid. Each time you hit new land, count one island, then sink all the land connected to it so it is never counted twice.</p>
+        <pre class="code" tabindex="0" aria-label="Java solution"><code id="code"><span class="line">class Solution {
+</span><span class="line">    public int numIslands(char[][] grid) {
+</span><span class="line">        int count = 0;
+</span><span class="line">
+</span><span class="line">        <span class="note">// Scan every square</span>
+</span><span class="line">        for (int r = 0; r &lt; grid.length; r++) {
+</span><span class="line">            for (int c = 0; c &lt; grid[0].length; c++) {
+</span><span class="line">                if (grid[r][c] == '1') {
+</span><span class="line">                    count++;  <span class="note">// new island</span>
+</span><span class="line">                    sink(grid, r, c);
+</span><span class="line">                }
+</span><span class="line">            }
+</span><span class="line">        }
+</span><span class="line">
+</span><span class="line">        return count;
+</span><span class="line">    }
+</span><span class="line">
+</span><span class="line">    <span class="note">// Sink this square and all land touching it</span>
+</span><span class="line">    private void sink(char[][] grid, int r, int c) {
+</span><span class="line">        if (r &lt; 0 || r == grid.length) return;
+</span><span class="line">        if (c &lt; 0 || c == grid[0].length) return;
+</span><span class="line">        if (grid[r][c] != '1') return;  <span class="note">// not land</span>
+</span><span class="line">
+</span><span class="line">        grid[r][c] = '0';
+</span><span class="line">        sink(grid, r + 1, c);  <span class="note">// down</span>
+</span><span class="line">        sink(grid, r - 1, c);  <span class="note">// up</span>
+</span><span class="line">        sink(grid, r, c + 1);  <span class="note">// right</span>
+</span><span class="line">        sink(grid, r, c - 1);  <span class="note">// left</span>
+</span><span class="line">    }
+</span><span class="line">}
+</span></code></pre>
+        <dl class="cost">
+          <div><dt>Time complexity</dt><dd>O(R × N)</dd></div>
+          <div><dt>Space complexity</dt><dd>O(R × N)</dd></div>
+        </dl>
+        <p class="cost-key">R = number of rows, N = number of columns</p>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="../js/explain-200.js"></script>
+</body>
+</html>
