@@ -74,72 +74,72 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0a0c08;
-  --bg-2: #10130d;
-  --ink: #f7fceb;
-  --muted: #b0ba9f;
-  --purple: #c8ff00;
-  --purple-deep: #f7fceb;
+  --bg: #060f08;
+  --bg-2: #0a180d;
+  --ink: #f1fbf2;
+  --muted: #a5bda9;
+  --purple: #06da37;
+  --purple-deep: #f1fbf2;
   --gold: #a86bff;
-  --gold-soft: #c8ff00;
-  --emerald: #00ffb2;
-  --line: #3a4528;
-  --card: #181c13;
+  --gold-soft: #06da37;
+  --emerald: #a4ffb4;
+  --line: #27462e;
+  --card: #0f1f13;
   --shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
   --shadow-hover: 0 18px 36px rgba(0, 0, 0, 0.46);
-  --nav-bg: rgba(24, 28, 19, 0.82);
-  --nav-border: #3a4528;
-  --nav-hover: rgba(200, 255, 0, 0.14);
-  --hero-top: #0a0c08;
-  --hero-bottom: #10130d;
+  --nav-bg: rgba(15, 31, 19, 0.86);
+  --nav-border: #27462e;
+  --nav-hover: rgba(6, 218, 55, 0.16);
+  --hero-top: #060f08;
+  --hero-bottom: #0a180d;
   --hero-glow: rgba(168, 107, 255, 0.27);
-  --pill-bg: rgba(24, 28, 19, 0.88);
-  --tip-bg: rgba(24, 28, 19, 0.92);
-  --tip-border: #3a4528;
-  --shadow-needle: rgba(200, 255, 0, 0.2);
-  --scene-mountain: #1a1727;
-  --scene-snow: #383050;
-  --scene-shade: #241f35;
-  --scene-cloud: #241f35;
-  --scene-far: #191a22;
-  --scene-near: #20241a;
-  --scene-window: #657f0f;
-  --scene-ground: #0d100a;
-  --scene-ink: #b0ba9f;
+  --pill-bg: #0f1f13;
+  --tip-bg: #0f1f13;
+  --tip-border: #27462e;
+  --shadow-needle: rgba(6, 218, 55, 0.2);
+  --scene-mountain: #14251a;
+  --scene-snow: #2b4a33;
+  --scene-shade: #1b3322;
+  --scene-cloud: #1b3322;
+  --scene-far: #102115;
+  --scene-near: #172f1d;
+  --scene-window: #2f9447;
+  --scene-ground: #08130a;
+  --scene-ink: #a5bda9;
   --sheet-shadow: 0 -24px 60px rgba(0, 0, 0, 0.42);
-  --track: #2a3120;
-  --bar-track: #2a3120;
-  --next-bg: #22281a;
-  --input-bg: #181c13;
-  --chip-bg: #181c13;
-  --table-bg: #181c13;
-  --row-hover: #22281a;
-  --topic-bg: #2a3120;
-  --topic-ink: #d9e3c4;
-  --heat-0: #2a3120;
-  --heat-1: #56670f;
-  --heat-2: #7f9e0b;
-  --heat-3: #a4cf06;
-  --heat-4: #c8ff00;
-  --focus: #c8ff00;
-  --badge-bg: #c8ff00;
-  --badge-ink: #141a00;
-  --primary-bg: #c8ff00;
-  --primary-ink: #141a00;
-  --chip-on-bg: #c8ff00;
-  --chip-on-ink: #141a00;
-  --easy-ink: #00ffb2;
-  --easy-bg: #0b3527;
+  --track: #193020;
+  --bar-track: #193020;
+  --next-bg: #193020;
+  --input-bg: #0f1f13;
+  --chip-bg: #0f1f13;
+  --table-bg: #0f1f13;
+  --row-hover: #193020;
+  --topic-bg: #193020;
+  --topic-ink: #f1fbf2;
+  --heat-0: #193020;
+  --heat-1: #0f5a22;
+  --heat-2: #0b842b;
+  --heat-3: #08af31;
+  --heat-4: #06da37;
+  --focus: #06da37;
+  --badge-bg: #06da37;
+  --badge-ink: #021a07;
+  --primary-bg: #06da37;
+  --primary-ink: #021a07;
+  --chip-on-bg: #06da37;
+  --chip-on-ink: #021a07;
+  --easy-ink: #a4ffb4;
+  --easy-bg: #0d4520;
   --medium-ink: #ffb52e;
-  --medium-bg: #3a2a0c;
-  --hard-ink: #ff8a73;
-  --hard-bg: #40180f;
-  --added-ink: #c9a3ff;
-  --added-bg: #2c1d45;
-  --revisit-ink: #c9a3ff;
-  --revisit-bg: #2c1d45;
-  --gauge: #c8ff00;
-  --fill: #c8ff00;
+  --medium-bg: #3d2a08;
+  --hard-ink: #ff7d68;
+  --hard-bg: #451610;
+  --added-ink: #bd8fff;
+  --added-bg: #2c1a4c;
+  --revisit-ink: #bd8fff;
+  --revisit-bg: #2c1a4c;
+  --gauge: #06da37;
+  --fill: #06da37;
 }
 
 * { box-sizing: border-box; }
@@ -229,27 +229,27 @@ code { font-size: 0.92em; }
 }
 [data-theme="dark"] .hero {
   background:
-    radial-gradient(620px 420px at 76% 46%, rgba(168, 107, 255, 0.27), transparent 68%),
-    radial-gradient(900px 520px at 18% 0%, rgba(200, 255, 0, 0.05), transparent 62%),
-    linear-gradient(180deg, #0a0c08 0%, #0c0f0a 48%, #10130d 100%);
+    radial-gradient(620px 420px at 76% 46%, rgba(141, 92, 240, 0.27), transparent 68%),
+    radial-gradient(900px 520px at 18% 0%, rgba(6, 218, 55, 0.05), transparent 62%),
+    linear-gradient(180deg, #060f08 0%, #0a180d 100%);
 }
 [data-theme="dark"] .hero-sky {
   display: block;
   background-image:
-    radial-gradient(1.4px 1.4px at 8% 18%, rgba(240, 255, 200, 0.9), transparent 60%),
-    radial-gradient(1.2px 1.2px at 16% 42%, rgba(240, 255, 200, 0.7), transparent 60%),
-    radial-gradient(1.6px 1.6px at 24% 12%, rgba(240, 255, 200, 0.85), transparent 60%),
-    radial-gradient(1.1px 1.1px at 33% 28%, rgba(214, 190, 255, 0.7), transparent 60%),
-    radial-gradient(1.3px 1.3px at 41% 8%, rgba(240, 255, 200, 0.75), transparent 60%),
-    radial-gradient(1.2px 1.2px at 52% 22%, rgba(240, 255, 200, 0.65), transparent 60%),
-    radial-gradient(1.5px 1.5px at 61% 14%, rgba(240, 255, 200, 0.88), transparent 60%),
-    radial-gradient(1.1px 1.1px at 69% 36%, rgba(214, 190, 255, 0.62), transparent 60%),
-    radial-gradient(1.4px 1.4px at 78% 10%, rgba(240, 255, 200, 0.8), transparent 60%),
-    radial-gradient(1.2px 1.2px at 86% 26%, rgba(240, 255, 200, 0.7), transparent 60%),
-    radial-gradient(1.3px 1.3px at 93% 16%, rgba(240, 255, 200, 0.78), transparent 60%),
-    radial-gradient(1.1px 1.1px at 12% 62%, rgba(240, 255, 200, 0.45), transparent 60%),
-    radial-gradient(1.2px 1.2px at 47% 54%, rgba(240, 255, 200, 0.4), transparent 60%),
-    radial-gradient(1.1px 1.1px at 88% 48%, rgba(240, 255, 200, 0.5), transparent 60%);
+    radial-gradient(1.4px 1.4px at 8% 18%, rgba(220, 255, 225, 0.9), transparent 60%),
+    radial-gradient(1.2px 1.2px at 16% 42%, rgba(220, 255, 225, 0.7), transparent 60%),
+    radial-gradient(1.6px 1.6px at 24% 12%, rgba(220, 255, 225, 0.85), transparent 60%),
+    radial-gradient(1.1px 1.1px at 33% 28%, rgba(189, 143, 255, 0.7), transparent 60%),
+    radial-gradient(1.3px 1.3px at 41% 8%, rgba(220, 255, 225, 0.75), transparent 60%),
+    radial-gradient(1.2px 1.2px at 52% 22%, rgba(220, 255, 225, 0.65), transparent 60%),
+    radial-gradient(1.5px 1.5px at 61% 14%, rgba(220, 255, 225, 0.88), transparent 60%),
+    radial-gradient(1.1px 1.1px at 69% 36%, rgba(189, 143, 255, 0.62), transparent 60%),
+    radial-gradient(1.4px 1.4px at 78% 10%, rgba(220, 255, 225, 0.8), transparent 60%),
+    radial-gradient(1.2px 1.2px at 86% 26%, rgba(220, 255, 225, 0.7), transparent 60%),
+    radial-gradient(1.3px 1.3px at 93% 16%, rgba(220, 255, 225, 0.78), transparent 60%),
+    radial-gradient(1.1px 1.1px at 12% 62%, rgba(220, 255, 225, 0.45), transparent 60%),
+    radial-gradient(1.2px 1.2px at 47% 54%, rgba(220, 255, 225, 0.4), transparent 60%),
+    radial-gradient(1.1px 1.1px at 88% 48%, rgba(220, 255, 225, 0.5), transparent 60%);
 }
 .eyebrow {
   margin: 0 0 12px;
@@ -318,7 +318,7 @@ h1 {
   stroke-dashoffset: 87.96;
   transition: stroke-dashoffset 1.15s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-[data-theme="dark"] .progress-arc { stroke: #141a00; }
+[data-theme="dark"] .progress-arc { stroke: #021a07; }
 .hero-art {
   position: relative;
   display: grid;
@@ -492,7 +492,7 @@ h2 { font-family: var(--serif); font-size: 2rem; margin: 0 0 6px; letter-spacing
 .diff-fill.medium { background: #c4841a; }
 .diff-fill.hard { background: #b4233a; }
 [data-theme="dark"] .diff-fill.medium { background: #ffb52e; }
-[data-theme="dark"] .diff-fill.hard { background: #ff6145; }
+[data-theme="dark"] .diff-fill.hard { background: #ff7d68; }
 .diff-meta, .topic-meta { color: var(--muted); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
 .topic-rank li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 .topic-rank .topic-name { font-weight: 600; }
@@ -627,8 +627,8 @@ tbody tr:hover { background: var(--row-hover); box-shadow: 0 8px 18px rgba(70, 3
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* Dark theme neon: glow on lime elements, violet marker for "Added" */
-[data-theme="dark"] .stat-pill-primary { box-shadow: 0 0 24px rgba(200, 255, 0, 0.4); }
-[data-theme="dark"] .pill-badge { box-shadow: 0 0 16px rgba(200, 255, 0, 0.35); }
-[data-theme="dark"] .gauge-arc { filter: drop-shadow(0 0 5px rgba(200, 255, 0, 0.55)); }
-[data-theme="dark"] .node-legend span:not(.legend-solved) i { background: #a86bff; }
+/* Dark theme: glow on clover green elements, violet marker for "Added" */
+[data-theme="dark"] .stat-pill-primary { box-shadow: 0 0 24px rgba(6, 218, 55, 0.4); }
+[data-theme="dark"] .pill-badge { box-shadow: 0 0 16px rgba(6, 218, 55, 0.35); }
+[data-theme="dark"] .gauge-arc { filter: drop-shadow(0 0 5px rgba(6, 218, 55, 0.55)); }
+[data-theme="dark"] .node-legend span:not(.legend-solved) i { background: #bd8fff; }

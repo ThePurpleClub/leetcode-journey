@@ -31,34 +31,34 @@
   --team-c-text: #3f6b00;
 }
 [data-theme="dark"] {
-  --fast-bg: #b98aff;
-  --fast-ink: #141a00;
-  --code-bg: #0a0c08;
-  --land: #4f5d38;
-  --land-ink: #f7fceb;
-  --water: #0f1a24;
-  --water-ink: #7e93a3;
-  --isle-1: #c8ff00;
+  --fast-bg: #bd8fff;
+  --fast-ink: #021a07;
+  --code-bg: #060f08;
+  --land: #27462e;
+  --land-ink: #f1fbf2;
+  --water: #0d1d27;
+  --water-ink: #8aa5b3;
+  --isle-1: #06da37;
   --isle-2: #b98aff;
-  --isle-3: #00ffb2;
+  --isle-3: #2fe0d0;
   --isle-4: #ffb52e;
-  --isle-5: #7fd4ff;
+  --isle-5: #76b0ff;
   --isle-6: #ff8fc7;
-  --isle-7: #ff8a73;
-  --isle-8: #f7fceb;
-  --isle-ink: #141a00;
-  --problem-bg: #40180f;
-  --problem-ink: #ffd9d1;
-  --field-line: #6b7a4f;
-  --bit-bg: #ffc96b;
-  --stripe: #3a4528;
-  --team-a: #b98aff;
-  --team-b: #c3cdb0;
-  --team-c: #c8ff00;
-  --team-ink: #141a00;
-  --team-a-text: #b98aff;
-  --team-b-text: #c3cdb0;
-  --team-c-text: #c8ff00;
+  --isle-7: #ff7d68;
+  --isle-8: #f1fbf2;
+  --isle-ink: #021a07;
+  --problem-bg: #451610;
+  --problem-ink: #ffdcd5;
+  --field-line: #a5bda9;
+  --bit-bg: #ffc45c;
+  --stripe: #27462e;
+  --team-a: #bd8fff;
+  --team-b: #c5d3c8;
+  --team-c: #06da37;
+  --team-ink: #021a07;
+  --team-a-text: #bd8fff;
+  --team-b-text: #c5d3c8;
+  --team-c-text: #06da37;
 }
 
 .explain { padding: 96px 0 24px; }

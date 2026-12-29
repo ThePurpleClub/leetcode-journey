@@ -5,10 +5,10 @@ const STATUS_COLOR = {
   Revisit: "#8a4ea8",
 };
 const STATUS_COLOR_DARK = {
-  Solved: "#00ffb2",
-  Added: "#a86bff",
+  Solved: "#a4ffb4",
+  Added: "#bd8fff",
   Attempted: "#ffb52e",
-  Revisit: "#d3b3ff",
+  Revisit: "#bd8fff",
 };
 
 const NEEDLE_LOW = -1.32;
@@ -21,16 +21,16 @@ function palette() {
   const dark = document.documentElement.dataset.theme === "dark";
   return dark ? {
     dark: true,
-    wire: "200, 255, 0",
-    purple: "#c8ff00",
-    slate: "#a4cf06",
-    gold: "#c8ff00",
-    goldSoft: "#e6ff8a",
-    sweep: "#f0ffb8",
-    shadow: "rgba(200, 255, 0, 0.16)",
-    tip: "rgba(200, 255, 0, 0.7)",
+    wire: "6, 218, 55",
+    purple: "#06da37",
+    slate: "#08a32e",
+    gold: "#06da37",
+    goldSoft: "#dcffe1",
+    sweep: "#dcffe1",
+    shadow: "rgba(6, 218, 55, 0.16)",
+    tip: "rgba(6, 218, 55, 0.7)",
     status: STATUS_COLOR_DARK,
-    solvedBoost: "#8affdc",
+    solvedBoost: "#dcffe1",
   } : {
     dark: false,
     wire: "70, 64, 84",
@@ -375,9 +375,9 @@ export function mountLamb(canvas, tip) {
     const deck = project(lifted({ x: 0, y: saucerLevel(HALO).y, z: 0 }, 3, built.settle), width, height, view.yaw, view.pitch);
     const radius = Math.min(Math.min(width, height) * 0.28, deck.y);
     const glow = ctx.createRadialGradient(deck.x, deck.y, 8, deck.x, deck.y, radius);
-    glow.addColorStop(0, "rgba(200, 255, 0, " + (0.14 + built.settle * 0.1) + ")");
-    glow.addColorStop(0.45, "rgba(168, 107, 255, 0.1)");
-    glow.addColorStop(1, "rgba(168, 107, 255, 0)");
+    glow.addColorStop(0, "rgba(6, 218, 55, " + (0.14 + built.settle * 0.1) + ")");
+    glow.addColorStop(0.45, "rgba(141, 92, 240, 0.1)");
+    glow.addColorStop(1, "rgba(141, 92, 240, 0)");
     ctx.save();
     ctx.globalAlpha = built.saucer;
     ctx.fillStyle = glow;
@@ -425,7 +425,7 @@ export function mountLamb(canvas, tip) {
       ctx.beginPath();
       line.points.forEach((point, index) => (index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y)));
       ctx.strokeStyle = boost > 0.04
-        ? "rgba(" + (colors.dark ? "240, 255, 184" : "224, 194, 122") + ", " + Math.min(0.95, alpha + boost * 0.42) + ")"
+        ? "rgba(" + (colors.dark ? "220, 255, 225" : "224, 194, 122") + ", " + Math.min(0.95, alpha + boost * 0.42) + ")"
         : "rgba(" + colors.wire + ", " + alpha + ")";
       ctx.lineWidth = 0.55 + tone * 0.85 + boost * 0.25;
       ctx.stroke();
@@ -466,7 +466,7 @@ export function mountLamb(canvas, tip) {
       const tipPoint = project(lifted({ x: 0, y: NEEDLE_HIGH, z: 0 }, 4, built.settle), width, height, view.yaw, view.pitch);
       ctx.save();
       ctx.globalAlpha = built.spire * focus;
-      ctx.fillStyle = colors.dark ? "#a86bff" : "#f8e7b0";
+      ctx.fillStyle = colors.dark ? "#bd8fff" : "#f8e7b0";
       ctx.beginPath();
       ctx.arc(tipPoint.x, tipPoint.y, colors.dark ? 3 : 2.4, 0, Math.PI * 2);
       ctx.fill();

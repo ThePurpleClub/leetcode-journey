@@ -1,5 +1,5 @@
 import { activityCalendar, formatDate, plural, prepareProblems, safeHttpUrl, summarize } from "./stats.js";
-import { mountLamb } from "./lamb.js";
+import { mountLamb } from "./lamb.js?v=clover";
 import { initTheme } from "./theme.js";
 
 const DOW = ["", "Mon", "", "Wed", "", "Fri", ""];
