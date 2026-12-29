@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbf7f2">
+  <title>#3658 GCD of Odd and Even Sums · DSA Journey</title>
+  <meta name="description" content="GCD of Odd and Even Sums explained: a Java solution that adds up both sums and finds their gcd, in plain words.">
+  <link rel="canonical" href="https://thepurpleclub.github.io/leetcode-journey/problems/3658.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      var theme = "light";
+      try {
+        var stored = localStorage.getItem("journey-theme");
+        if (stored === "light" || stored === "dark") theme = stored;
+        else if (window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+      } catch (error) {}
+      document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.style.colorScheme = theme;
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute("content", theme === "dark" ? "#0a0c08" : "#fbf7f2");
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/explain.css">
+</head>
+<body>
+  <nav class="pill-nav" id="pill-nav" aria-label="Page">
+    <a href="../#overview">Overview</a>
+    <a href="../#journey">Journey</a>
+    <a href="../#problems">Problems</a>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15.2 3.1a8.7 8.7 0 1 0 5.7 14.7 7.2 7.2 0 0 1-5.7-14.7z" fill="currentColor"/>
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.1" fill="currentColor"/>
+        <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/>
+        </g>
+      </svg>
+    </button>
+  </nav>
+
+  <main class="explain wrap">
+    <a class="back-link" href="../#problems">← All problems</a>
+    <div class="explain-title">
+      <h1>#3658 GCD of Odd and Even Sums</h1>
+      <span class="pill pill-easy">Easy</span>
+      <span class="pill pill-solved">Solved</span>
+      <a class="leetcode-link" href="https://leetcode.com/problems/gcd-of-odd-and-even-sums/" target="_blank" rel="noopener noreferrer">Open on LeetCode</a>
+    </div>
+    <p class="explain-ask">You get a number n. Add up the first n odd numbers, then add up the first n even numbers. Return the gcd of the two sums, which is the biggest number that divides both.</p>
+
+    <div class="explain-grid" style="grid-template-columns: minmax(0, 820px)">
+      <section class="explain-card" aria-labelledby="answer-title">
+        <h2 id="answer-title">Answer</h2>
+        <p>Build both sums in one loop, then find their gcd by swapping in the remainder until it reaches 0. For n = 4, the odd sum is 1 + 3 + 5 + 7 = 16 and the even sum is 2 + 4 + 6 + 8 = 20. The biggest number that divides both is 4.</p>
+        <p style="margin-top: 10px">The answer is always n. The odd sum is n × n and the even sum is n × (n + 1), and n and n + 1 share no divisor bigger than 1.</p>
+        <pre class="code" tabindex="0" aria-label="Java solution"><code id="code"><span class="line">class Solution {
+</span><span class="line">    public int gcdOfOddEvenSums(int n) {
+</span><span class="line">        int a = 0;  <span class="note">// sum of the first n odd numbers</span>
+</span><span class="line">        int b = 0;  <span class="note">// sum of the first n even numbers</span>
+</span><span class="line">
+</span><span class="line">        for (int i = 1; i &lt;= n; i++) {
+</span><span class="line">            a += 2 * i - 1;
+</span><span class="line">            b += 2 * i;
+</span><span class="line">        }
+</span><span class="line">
+</span><span class="line">        <span class="note">// Find the biggest number that divides both sums</span>
+</span><span class="line">        while (b != 0) {
+</span><span class="line">            int temp = b;
+</span><span class="line">            b = a % b;
+</span><span class="line">            a = temp;
+</span><span class="line">        }
+</span><span class="line">
+</span><span class="line">        return a;
+</span><span class="line">    }
+</span><span class="line">}
+</span></code></pre>
+        <dl class="cost">
+          <div><dt>Time complexity</dt><dd>O(N)</dd></div>
+          <div><dt>Space complexity</dt><dd>O(1)</dd></div>
+        </dl>
+        <p class="cost-key">N is the number n you are given. The first loop runs N times, and the gcd loop takes at most 3 rounds here. The code only keeps a few numbers.</p>
+      </section>
+    </div>
+  </main>
+  <script type="module">
+    import { initTheme } from "../js/theme.js";
+    initTheme();
+  </script>
+</body>
+</html>
