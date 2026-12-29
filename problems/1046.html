@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbf7f2">
+  <title>#1046 Last Stone Weight · DSA Journey</title>
+  <meta name="description" content="Last Stone Weight explained: a Java solution that keeps the heaviest stone on top of a heap, in plain words.">
+  <link rel="canonical" href="https://thepurpleclub.github.io/leetcode-journey/problems/1046.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      var theme = "light";
+      try {
+        var stored = localStorage.getItem("journey-theme");
+        if (stored === "light" || stored === "dark") theme = stored;
+        else if (window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+      } catch (error) {}
+      document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.style.colorScheme = theme;
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute("content", theme === "dark" ? "#060f08" : "#fbf7f2");
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/styles.css?v=clover">
+  <link rel="stylesheet" href="../css/explain.css?v=clover">
+</head>
+<body>
+  <nav class="pill-nav" id="pill-nav" aria-label="Page">
+    <a href="../#overview">Overview</a>
+    <a href="../#journey">Journey</a>
+    <a href="../#problems">Problems</a>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15.2 3.1a8.7 8.7 0 1 0 5.7 14.7 7.2 7.2 0 0 1-5.7-14.7z" fill="currentColor"/>
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.1" fill="currentColor"/>
+        <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/>
+        </g>
+      </svg>
+    </button>
+  </nav>
+
+  <main class="explain wrap">
+    <a class="back-link" href="../#problems">← All problems</a>
+    <div class="explain-title">
+      <h1>#1046 Last Stone Weight</h1>
+      <span class="pill pill-easy">Easy</span>
+      <span class="pill pill-solved">Solved</span>
+      <a class="leetcode-link" href="https://leetcode.com/problems/last-stone-weight/" target="_blank" rel="noopener noreferrer">Open on LeetCode</a>
+    </div>
+    <p class="explain-ask">You get a list of stone weights. Each turn, smash the two heaviest stones together. If they weigh the same, both are destroyed. If not, the lighter one is destroyed and the heavier one loses that much weight. Return the weight of the last stone, or 0 if none are left.</p>
+
+    <div class="explain-grid" style="grid-template-columns: minmax(0, 820px)">
+      <section class="explain-card" aria-labelledby="answer-title">
+        <h2 id="answer-title">Answer</h2>
+        <p>You need the two heaviest stones every turn, so keep the stones in a max heap. A heap is a container that always has its biggest value on top, even after you add or remove stones. Take the top two, smash them, and put back whatever is left. Stop when there is one stone or none.</p>
+        <p style="margin-top: 10px">For example, start with 2, 7, 4, 1, 8, 1. Smash 8 and 7, and 1 is left. Smash 4 and 2, and 2 is left. Smash 2 and 1, and 1 is left. Now the stones are 1, 1, 1. Two of them destroy each other, so the answer is 1.</p>
+        <pre class="code" tabindex="0" aria-label="Java solution"><code id="code"><span class="line">class Solution {
+</span><span class="line">    public int lastStoneWeight(int[] stones) {
+</span><span class="line">        <span class="note">// Max heap: the heaviest stone is always on top</span>
+</span><span class="line">        PriorityQueue&lt;Integer&gt; list = new PriorityQueue&lt;&gt;(Collections.reverseOrder());
+</span><span class="line">
+</span><span class="line">        for (int stone : stones) {
+</span><span class="line">            list.add(stone);
+</span><span class="line">        }
+</span><span class="line">
+</span><span class="line">        while (list.size() &gt; 1) {
+</span><span class="line">            int x = list.poll();  <span class="note">// heaviest, taken out</span>
+</span><span class="line">            int y = list.peek();  <span class="note">// second heaviest, still in the heap</span>
+</span><span class="line">
+</span><span class="line">            if (x == y) {
+</span><span class="line">                list.poll();  <span class="note">// same weight, so both are gone</span>
+</span><span class="line">            } else {
+</span><span class="line">                list.poll();
+</span><span class="line">                list.offer(Math.abs(y - x));  <span class="note">// put back what is left</span>
+</span><span class="line">            }
+</span><span class="line">        }
+</span><span class="line">
+</span><span class="line">        return list.size() &gt; 0 ? list.peek() : 0;
+</span><span class="line">    }
+</span><span class="line">}
+</span></code></pre>
+        <dl class="cost">
+          <div><dt>Time complexity</dt><dd>O(N log N)</dd></div>
+          <div><dt>Space complexity</dt><dd>O(N)</dd></div>
+        </dl>
+        <p class="cost-key">N is the number of stones. Each turn removes at least one stone, so there are at most N − 1 turns. Adding or removing a stone takes O(log N) steps in a heap. The heap holds all N stones at the start, which is the O(N) space.</p>
+      </section>
+    </div>
+  </main>
+  <script type="module">
+    import { initTheme } from "../js/theme.js";
+    initTheme();
+  </script>
+</body>
+</html>
