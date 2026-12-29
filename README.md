@@ -19,11 +19,13 @@ An activity heatmap card sits below the grid. The full problem table follows, wi
 
 ## Problem explainers
 
-A problem can have its own page with the solution, its time and space complexity, and a step-by-step animation. So far these are [#287 Find the Duplicate Number](problems/287.html), [#200 Number of Islands](problems/200.html), [#190 Reverse Bits](problems/190.html), [#141 Linked List Cycle](problems/141.html), [#142 Linked List Cycle II](problems/142.html), [#4010 Maximize Pair Strength Using GCD](problems/4010.html), and [Jensen's Robot Dance Show](problems/robot-dance-show.html). Their titles in the table show **Watch and learn** and open those pages.
+A problem can have its own page with the solution, its time and space complexity, and a step-by-step animation. So far these are [#287 Find the Duplicate Number](problems/287.html), [#200 Number of Islands](problems/200.html), [#190 Reverse Bits](problems/190.html), [#141 Linked List Cycle](problems/141.html), [#142 Linked List Cycle II](problems/142.html), and [Jensen's Robot Dance Show](problems/robot-dance-show.html). Their titles in the table show **Watch and learn** and open those pages.
 
-Each page also has a **Try your own input** box that runs the animation on whatever you enter, and says in plain words what to change when the problem doesn't allow it or it won't fit the picture.
+[#4010 Maximize Pair Strength Using GCD](problems/4010.html) has a page with no animation. Its title shows **See the solution**, because its line in the data file has `"animated": false`.
 
-Each page is `problems/<number>.html` with its animation in `js/explain-<number>.js`. A problem without a LeetCode number uses a short name instead, such as `robot-dance-show`. The step controls are shared in `js/explain-player.js`, the input box in `js/explain-input.js`, and the arrow pictures in `js/explain-graph.js`. #141 and #142 also share `js/explain-list.js`. The robot page shows two solutions: the second one is in `js/explain-robot-formula.js`, and both draw their robots with `js/explain-robots.js`. The styles are in `css/explain.css`.
+Each animated page also has a **Try your own input** box that runs the animation on whatever you enter, and says in plain words what to change when the problem doesn't allow it or it won't fit the picture.
+
+Each animated page is `problems/<number>.html` with its animation in `js/explain-<number>.js`. A problem without a LeetCode number uses a short name instead, such as `robot-dance-show`. The step controls are shared in `js/explain-player.js`, the input box in `js/explain-input.js`, and the arrow pictures in `js/explain-graph.js`. #141 and #142 also share `js/explain-list.js`. The robot page shows two solutions: the second one is in `js/explain-robot-formula.js`, and both draw their robots with `js/explain-robots.js`. The styles are in `css/explain.css`.
 
 ## Add or update a problem
 
@@ -50,6 +52,7 @@ To mark one solved, change that same line: set `"status"` to `"Solved"` and add 
 | `minutes` | no | Time spent |
 | `notes` | no | Short reminder. Shown in the Next up callout when that problem is next |
 | `explainer` | no | Path to an explainer page in `problems/`, such as `problems/287.html` |
+| `animated` | no | `false` when the explainer page has no animation |
 | `source.name` | yes | Where the problem came from |
 | `source.url` | yes | Link to that list |
 

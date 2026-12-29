@@ -124,6 +124,7 @@ export function prepareProblems(raw) {
       minutes: minutesOf(item.minutes),
       notes: item.notes ? String(item.notes).trim() : "",
       explainer: explainerPath(item.explainer),
+      animated: item.animated !== false,
       source: {
         name: source.name ? String(source.name).trim() : "",
         url: source.url ? String(source.url).trim() : "",

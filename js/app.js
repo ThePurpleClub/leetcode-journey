@@ -31,7 +31,7 @@ function problemLink(problem) {
   if (problem.explainer) {
     return el("a", { class: "problem-link has-explainer", href: problem.explainer }, [
       el("span", { text: label }),
-      el("span", { class: "watch-tag", text: "Watch and learn" }),
+      el("span", { class: "watch-tag", text: problem.animated === false ? "See the solution" : "Watch and learn" }),
     ]);
   }
   const href = safeHttpUrl(problem.url);
