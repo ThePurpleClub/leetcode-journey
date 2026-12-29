@@ -23,7 +23,7 @@ A problem can have its own page with the solution, its time and space complexity
 
 Each page also has a **Try your own input** box that runs the animation on whatever you enter, and says in plain words what to change when the problem doesn't allow it or it won't fit the picture.
 
-Each page is `problems/<number>.html` with its animation in `js/explain-<number>.js`. A problem without a LeetCode number uses a short name instead, such as `robot-dance-show`. The step controls are shared in `js/explain-player.js`, the input box in `js/explain-input.js`, and the arrow pictures in `js/explain-graph.js`. #141 and #142 also share `js/explain-list.js`, and the styles are in `css/explain.css`.
+Each page is `problems/<number>.html` with its animation in `js/explain-<number>.js`. A problem without a LeetCode number uses a short name instead, such as `robot-dance-show`. The step controls are shared in `js/explain-player.js`, the input box in `js/explain-input.js`, and the arrow pictures in `js/explain-graph.js`. #141 and #142 also share `js/explain-list.js`. The robot page shows two solutions: the second one is in `js/explain-robot-formula.js`, and both draw their robots with `js/explain-robots.js`. The styles are in `css/explain.css`.
 
 ## Add or update a problem
 
