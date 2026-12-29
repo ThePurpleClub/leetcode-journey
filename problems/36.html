@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbf7f2">
+  <title>#36 Valid Sudoku · DSA Journey</title>
+  <meta name="description" content="Valid Sudoku explained: a Java solution that checks every row, column and box for repeats, in plain words.">
+  <link rel="canonical" href="https://thepurpleclub.github.io/leetcode-journey/problems/36.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      var theme = "light";
+      try {
+        var stored = localStorage.getItem("journey-theme");
+        if (stored === "light" || stored === "dark") theme = stored;
+        else if (window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+      } catch (error) {}
+      document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.style.colorScheme = theme;
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute("content", theme === "dark" ? "#0a0c08" : "#fbf7f2");
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/explain.css">
+</head>
+<body>
+  <nav class="pill-nav" id="pill-nav" aria-label="Page">
+    <a href="../#overview">Overview</a>
+    <a href="../#journey">Journey</a>
+    <a href="../#problems">Problems</a>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15.2 3.1a8.7 8.7 0 1 0 5.7 14.7 7.2 7.2 0 0 1-5.7-14.7z" fill="currentColor"/>
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.1" fill="currentColor"/>
+        <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/>
+        </g>
+      </svg>
+    </button>
+  </nav>
+
+  <main class="explain wrap">
+    <a class="back-link" href="../#problems">← All problems</a>
+    <div class="explain-title">
+      <h1>#36 Valid Sudoku</h1>
+      <span class="pill pill-medium">Medium</span>
+      <span class="pill pill-solved">Solved</span>
+      <a class="leetcode-link" href="https://leetcode.com/problems/valid-sudoku/" target="_blank" rel="noopener noreferrer">Open on LeetCode</a>
+    </div>
+    <p class="explain-ask">You get a 9 × 9 Sudoku board that is partly filled in. Check that no digit repeats in any row, any column, or any of the nine 3 × 3 boxes. You don't have to solve it. You only check the digits already there.</p>
+
+    <div class="explain-grid" style="grid-template-columns: minmax(0, 820px)">
+      <section class="explain-card" aria-labelledby="answer-title">
+        <h2 id="answer-title">Answer</h2>
+        <p>Check all the rows, then all the columns, then all the boxes. Each one starts with an empty set called <code>seen</code>. <code>seen.add(c)</code> gives back false if c is already in the set, so that means a repeat and the board is not valid. For a row that starts 5, 3, empty, 5, the second 5 can't be added, so the answer is false.</p>
+        <p style="margin-top: 10px">The boxes are numbered 0 to 8, left to right and top to bottom. <code>(box / 3) * 3</code> is the box's top row and <code>(box % 3) * 3</code> is its left column. Rows and columns count from 0 too, so box 5 starts at row 3, column 6. Then <code>i / 3</code> moves down and <code>i % 3</code> moves across inside the box.</p>
+        <pre class="code" tabindex="0" aria-label="Java solution"><code id="code"><span class="line">class Solution {
+</span><span class="line">    public boolean isValidSudoku(char[][] board) {
+</span><span class="line">        <span class="note">// Rows: no digit may repeat from left to right</span>
+</span><span class="line">        for (int row = 0; row &lt; 9; row++) {
+</span><span class="line">            HashSet&lt;Character&gt; seen = new HashSet&lt;&gt;();
+</span><span class="line">            for (int i = 0; i &lt; 9; i++) {
+</span><span class="line">                char c = board[row][i];
+</span><span class="line">                if (c == '.') continue;  <span class="note">// empty square</span>
+</span><span class="line">                if (!seen.add(c)) return false;  <span class="note">// already seen</span>
+</span><span class="line">            }
+</span><span class="line">        }
+</span><span class="line">
+</span><span class="line">        <span class="note">// Columns: no digit may repeat from top to bottom</span>
+</span><span class="line">        for (int col = 0; col &lt; 9; col++) {
+</span><span class="line">            HashSet&lt;Character&gt; seen = new HashSet&lt;&gt;();
+</span><span class="line">            for (int i = 0; i &lt; 9; i++) {
+</span><span class="line">                char c = board[i][col];
+</span><span class="line">                if (c == '.') continue;
+</span><span class="line">                if (!seen.add(c)) return false;
+</span><span class="line">            }
+</span><span class="line">        }
+</span><span class="line">
+</span><span class="line">        <span class="note">// Boxes: no digit may repeat inside a 3 × 3 box</span>
+</span><span class="line">        for (int box = 0; box &lt; 9; box++) {
+</span><span class="line">            HashSet&lt;Character&gt; seen = new HashSet&lt;&gt;();
+</span><span class="line">            for (int i = 0; i &lt; 9; i++) {
+</span><span class="line">                int r2 = (box / 3) * 3 + i / 3;  <span class="note">// box's top row, then down</span>
+</span><span class="line">                int c2 = (box % 3) * 3 + i % 3;  <span class="note">// box's left column, then across</span>
+</span><span class="line">                char c = board[r2][c2];
+</span><span class="line">                if (c == '.') continue;
+</span><span class="line">                if (!seen.add(c)) return false;
+</span><span class="line">            }
+</span><span class="line">        }
+</span><span class="line">
+</span><span class="line">        return true;
+</span><span class="line">    }
+</span><span class="line">}
+</span></code></pre>
+        <dl class="cost">
+          <div><dt>Time complexity</dt><dd>O(1) here</dd><dd>O(N × N) for any size</dd></div>
+          <div><dt>Space complexity</dt><dd>O(1) here</dd><dd>O(N) for any size</dd></div>
+        </dl>
+        <p class="cost-key">N is the number of rows, which is always 9 here. The code looks at 81 squares three times, so at most 243 looks, and a set never holds more than 9 digits. Those numbers never grow, which is why both are O(1). On a bigger N × N board, the time would grow with the number of squares and the set could hold N digits.</p>
+      </section>
+    </div>
+  </main>
+  <script type="module">
+    import { initTheme } from "../js/theme.js";
+    initTheme();
+  </script>
+</body>
+</html>
