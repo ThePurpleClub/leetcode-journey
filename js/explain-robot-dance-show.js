@@ -1,7 +1,7 @@
 import { mountPlayer, svg } from "./explain-player.js";
 import { mountInput, problem, shorten } from "./explain-input.js";
 import { buildFormulaSteps, drawFormula, setFormulaScene } from "./explain-robot-formula.js";
-import { correctRobotFor, robotNames, robotNode, teamClass } from "./explain-robots.js";
+import { correctRobotFor, poseRobot, robotNames, robotNode, teamClass } from "./explain-robots.js";
 
 const MOST = 6;
 const LINE_Y = 233;
@@ -153,14 +153,11 @@ function drawMoves(step) {
   });
   robots.forEach((node, robot) => {
     const inCart = step.at[robot] === "cart";
-    const happy = step.home[robot];
     const x = inCart ? center : spotX(step.at[robot]);
     node.style.transform = `translate(${x}px, ${inCart ? CART_Y : LINE_Y}px)`;
     // Two identical animations take turns, so back-to-back hops both play.
     node.firstChild.setAttribute("class", robot === step.hopper ? "hop-" + (step.index % 4 < 2 ? 1 : 2) : "hop");
-    node.querySelector(".arms").setAttribute("d", happy ? "M-19 -45L-29 -60M19 -45L29 -60" : "M-19 -45L-29 -33M19 -45L29 -33");
-    node.querySelector(".mouth").setAttribute("d", happy ? "M-5 -60Q0 -56 5 -60" : "M-4 -59H4");
-    node.querySelectorAll(".hands").forEach((hand) => hand.setAttribute("cy", happy ? -63 : -30));
+    poseRobot(node, step.home[robot]);
   });
   const rider = names[step.at.indexOf("cart")];
   byId("cart-name").textContent = rider ? "cart: " + rider : "cart";
@@ -222,7 +219,7 @@ const load = mountInput({
   check,
   read: () => ({ m: byId("own-m").value, n: byId("own-n").value, k: byId("own-k").value }),
   write: (entry) => { for (const letter of ["m", "n", "k"]) byId("own-" + letter).value = entry[letter]; },
-  run: (sizes, play) => showSteps(loadSizes(sizes), play, document.querySelector(`[data-answer="${solution}"] code`)),
+  run: (sizes, play) => showSteps(loadSizes(sizes), play, document.querySelector(`[data-answer="${solution}"] pre code`)),
 });
 buttons.forEach((button) => button.addEventListener("click", () => load(caseEntry(button))));
 

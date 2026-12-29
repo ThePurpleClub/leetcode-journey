@@ -36,3 +36,10 @@ export function robotNode(name) {
     ]),
   ]);
 }
+
+// A happy robot puts its hands up and smiles.
+export function poseRobot(node, happy) {
+  node.querySelector(".arms").setAttribute("d", happy ? "M-19 -45L-29 -60M19 -45L29 -60" : "M-19 -45L-29 -33M19 -45L29 -33");
+  node.querySelector(".mouth").setAttribute("d", happy ? "M-5 -60Q0 -56 5 -60" : "M-4 -59H4");
+  node.querySelectorAll(".hands").forEach((hand) => hand.setAttribute("cy", happy ? -63 : -30));
+}

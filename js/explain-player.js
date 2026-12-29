@@ -6,6 +6,7 @@ const byId = (id) => document.getElementById(id);
 
 // Runs the step controls shared by every page in problems/.
 // Each step needs `lines` (1-based lines of the solution), `text`, and `values`.
+// A step with a longer caption can set `ms` to stay on screen longer.
 // `draw(step)` updates the picture for that problem.
 // Returns a function that swaps in another input's steps and starts from the first one.
 // It plays them right away when `play` is true, unless the visitor asked for reduced motion.
@@ -64,7 +65,7 @@ export function mountPlayer(steps, draw) {
       if (index === last) stop();
       else schedule();
       show();
-    }, STEP_MS / SPEEDS[speed]);
+    }, (steps[index].ms ?? STEP_MS) / SPEEDS[speed]);
   }
 
   function goTo(next) {

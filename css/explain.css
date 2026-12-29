@@ -192,12 +192,17 @@
 .stage .cart { fill: var(--stripe); stroke: var(--muted); stroke-width: 3; stroke-linejoin: round; }
 .stage .wheel { fill: var(--card); stroke: var(--muted); stroke-width: 4; }
 .stage[hidden] { display: none; }
-.stage .tag { fill: var(--muted); font: 600 14px var(--sans); }
+.stage .tag { fill: var(--muted); font: 600 16px var(--sans); }
 .stage .sum-number { font-size: 34px; }
 .stage .sum-sign { fill: var(--muted); font-size: 26px; }
-.stage .row-name { text-anchor: start; }
-.stage .cell { fill: var(--stripe); }
-.stage .cell.is-left { fill: var(--bit-bg); }
+.stage .seat rect, .stage .waiting { fill: none; stroke: var(--stripe); stroke-width: 3; }
+.stage .waiting { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; }
+.stage .seat[class*="mix-"] rect { stroke: var(--mix); stroke-width: 5; }
+.stage .mix-name { fill: var(--mix); font: 700 16px var(--sans); }
+.stage .mix-1 { --mix: var(--isle-4); }
+.stage .mix-2 { --mix: var(--isle-5); }
+.stage .mix-3 { --mix: var(--isle-6); }
+#formula-stage:not([hidden]) ~ .caption { min-height: 6.2em; }
 .robot { transition: transform 800ms ease-in-out; }
 .robot path { fill: none; stroke: var(--team); stroke-linecap: round; stroke-linejoin: round; }
 .robot rect, .robot .tip { fill: var(--team); }
@@ -239,6 +244,8 @@
 .solutions button b { margin-right: 6px; }
 .solutions button[aria-pressed="true"] { border-color: transparent; background: var(--primary-bg); color: var(--primary-ink); }
 [data-answer] > p { margin: 0; }
+[data-answer] > ul { display: grid; gap: 8px; margin: 10px 0 0; padding-left: 20px; }
+[data-answer] li code { font: 600 0.92em var(--mono); font-variant-ligatures: none; }
 [data-answer] > .cost-key { margin-top: 10px; color: var(--muted); font-size: 0.88rem; }
 
 .cost { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; }
@@ -251,4 +258,5 @@
 @media (max-width: 860px) {
   .explain-grid { grid-template-columns: minmax(0, 1fr); }
   .explain-card { padding: 18px; }
+  #formula-stage:not([hidden]) ~ .caption { min-height: 9.4em; }
 }

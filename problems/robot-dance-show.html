@@ -204,7 +204,12 @@
         <p class="cost-key">N = all the robots together, m + n + k. The small n in the code is only team B.</p>
         </div>
         <div data-answer="formula" hidden>
-        <p>Count the moves without moving anyone. Every robot in the wrong spot moves once, and each cart trip adds 1 extra move. If teams A and C are the same size, team B stays put and each A swaps with a C in 3 moves. If not, every robot moves, and <b>gcd</b> gives the number of cart trips. The gcd of two numbers is the biggest number that divides both.</p>
+        <p>Picture people in the wrong seats at a theater. You can count the moves without moving anyone:</p>
+        <ul>
+          <li><code>m + n + k</code> is everyone sitting down in the right seat, once each.</li>
+          <li><code>gcd(m + n, n + k)</code> is how many times someone has to step aside first, because every seat is taken. It happens once for each mix-up, which is a group sitting in each other's seats.</li>
+          <li><code>if (m == k)</code> is the easy case. The middle team is already in the right seats, so the two outside teams swap in pairs. Each swap takes 3 moves.</li>
+        </ul>
         <pre class="code" tabindex="0" aria-label="Java solution 2"><code><span class="line">class Solution {
 </span><span class="line">    public int robotDance(int m, int n, int k) {
 </span><span class="line">        if (m == k) {
