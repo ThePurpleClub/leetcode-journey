@@ -101,10 +101,10 @@
 </span><span class="line">}
 </span></code></pre>
         <dl class="cost">
-          <div><dt>Time complexity</dt><dd>O(1) here</dd><dd>O(N × N) for any size</dd></div>
-          <div><dt>Space complexity</dt><dd>O(1) here</dd><dd>O(N) for any size</dd></div>
+          <div><dt>Time complexity</dt><dd>O(N × N)</dd></div>
+          <div><dt>Space complexity</dt><dd>O(N)</dd></div>
         </dl>
-        <p class="cost-key">N is the number of rows, which is always 9 here. The code looks at 81 squares three times, so at most 243 looks, and a set never holds more than 9 digits. Those numbers never grow, which is why both are O(1). On a bigger N × N board, the time would grow with the number of squares and the set could hold N digits.</p>
+        <p class="cost-key">N is the number of rows, which is 9 here. The board has N × N squares, and the code goes over them three times: once for rows, once for columns and once for boxes. The set holds at most N digits, and each row, column or box starts with a new one.</p>
       </section>
     </div>
   </main>
