@@ -104,6 +104,22 @@
 .slots .is-read b { border-color: var(--primary-bg); }
 .slots .is-answer b { background: var(--primary-bg); color: var(--primary-ink); }
 
+.slots .is-i b { background: var(--primary-bg); color: var(--primary-ink); }
+.slots .is-j b { background: var(--fast-bg); color: var(--fast-ink); }
+.pair-tag { display: block; min-height: 1.6em; font: 700 1rem/1.6 var(--mono); }
+.pair { display: grid; gap: 12px; margin: 12px 0 18px; }
+.pair.is-waiting { visibility: hidden; }
+.pair p { margin: 0 0 4px; font-size: 0.94rem; }
+.pair p b { font-family: var(--mono); }
+.pair-bar { display: flex; gap: 3px; height: 34px; transition: width 450ms ease; }
+.pair-bar i { flex: 1 1 0; min-width: 0; border-radius: 6px; }
+.pair-bar.is-tight { gap: 1px; }
+.pair-bar.is-tight i { border-radius: 1px; }
+.pair-i i { background: var(--primary-bg); }
+.pair-j i { background: var(--fast-bg); }
+.explain-card > .pair ~ .values { min-height: 74px; align-content: flex-start; }
+.explain-card > .pair ~ .caption { min-height: 4.7em; }
+
 .land-grid { display: grid; gap: 8px; margin: 20px auto; }
 .land-grid button { display: grid; place-items: center; min-width: 0; padding: 0; aspect-ratio: 1; border: 0; border-radius: 10px; cursor: pointer; font: 600 1.1rem var(--mono); transition: background 350ms, color 350ms; }
 .land-grid .land { background: var(--land); color: var(--land-ink); }
