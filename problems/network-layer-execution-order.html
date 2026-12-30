@@ -151,10 +151,10 @@
 </span><span class="line">        List&lt;String&gt; result = new ArrayList&lt;&gt;();
 </span><span class="line">
 </span><span class="line">        while (!pq.isEmpty()) {
-</span><span class="line">            int zeroDegree = pq.poll();
-</span><span class="line">            result.add(layers.get(zeroDegree));
+</span><span class="line">            int root = pq.poll();
+</span><span class="line">            result.add(layers.get(root));
 </span><span class="line">
-</span><span class="line">            for (int c : graph.get(zeroDegree)) {
+</span><span class="line">            for (int c : graph.get(root)) {
 </span><span class="line">                dependencies[c]--;  <span class="note">// one less input to wait for</span>
 </span><span class="line">
 </span><span class="line">                if (dependencies[c] == 0) {
