@@ -227,6 +227,7 @@
 .network { display: block; width: 100%; margin: 14px auto; }
 .network .link { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 3 6; opacity: 0.55; marker-end: url(#net-arrow); }
 .network .link.is-read { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: none; opacity: 1; marker-end: url(#net-arrow-read); }
+.network .link.is-used { stroke-dasharray: none; opacity: 0.4; }
 .network .link.is-now { stroke: var(--isle-4); stroke-width: 5; stroke-dasharray: none; opacity: 1; marker-end: url(#net-arrow-now); }
 .network .tip { fill: var(--muted); }
 .network .tip-read { fill: var(--ink); }
@@ -250,6 +251,8 @@
 .tray li small { margin-right: 7px; font-size: 0.75rem; }
 .tray ol li { background: var(--primary-bg); color: var(--primary-ink); }
 .tray ol .is-blank { border: 2px dashed var(--muted); background: none; opacity: 0.5; }
+
+.tray .is-dropped li:not(.is-blank) { border: 2px dashed var(--muted); background: none; color: var(--muted); text-decoration: line-through; }
 
 .values { display: flex; flex-wrap: wrap; gap: 8px; }
 .values span { padding: 4px 12px; border-radius: 8px; background: var(--next-bg); font: 600 0.85rem/1.6 var(--mono); }

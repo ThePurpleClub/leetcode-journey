@@ -79,6 +79,9 @@ function buildSteps({ layers, links }) {
   if (result.length < layers.length) {
     const count = result.length;
     add([48, 49], `The queue is empty, but only ${count} of ${layers.length} layers ran. The rest are stuck because of a loop, so return an empty list.`);
+    // The Java returns a new empty list here, not `result`, so the picture crosses `result` out.
+    Object.assign(steps[steps.length - 1], { dropped: true });
+    steps[steps.length - 1].values.push("returns []");
   } else {
     add([48, 52], "Every layer ran after all of its inputs. Return the result.");
   }
@@ -199,6 +202,7 @@ function draw(step) {
     blank.setAttribute("aria-hidden", "true");
     return blank;
   }));
+  byId("result").classList.toggle("is-dropped", Boolean(step.dropped));
 }
 
 const showSteps = mountPlayer(setScene(check(EXAMPLE).input), draw);
