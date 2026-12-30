@@ -26,8 +26,9 @@ function buildSteps({ layers, links }) {
   const read = [];  // links the code has read so far
   const used = [];  // links it has counted off again
   const steps = [];
-  const add = (lines, text, { here = -1, link = "" } = {}) => steps.push({
-    lines, text, here, link,
+  const add = (lines, text, { here = -1, link = "", row = -1, item = -1 } = {}) => steps.push({
+    lines, text, here, link, row, item, ms: 2600,
+    graph: graph.map((set) => [...set].sort((a, b) => a - b)),
     dependencies: [...dependencies], pq: [...pq], result: [...result], read: [...read], used: [...used],
     values: [`dependencies = [${dependencies.join(", ")}]`],
   });
@@ -36,19 +37,19 @@ function buildSteps({ layers, links }) {
     pq.sort((a, b) => a - b);
   };
 
-  add([3, 4, 5, 6, 8, 9, 10], "Give each layer its position in the list. No links are read yet, so every count is 0.");
+  add([3, 4, 5, 6, 8, 9, 10], "Give each layer its position in the list, an empty set in graph, and a count of 0.");
   for (const [from, to] of links) {
     const link = keyOf(from, to);
     if (graph[from].has(to)) {
-      add([14, 15, 18], `${layers[from]} to ${layers[to]} was already read, so it is not counted twice.`, { link });
+      add([14, 15, 18], `${layers[from]} to ${layers[to]} was already read, so graph and the count stay the same.`, { link, row: from, item: to });
       continue;
     }
     graph[from].add(to);
     dependencies[to] += 1;
     read.push(link);
     add([14, 15, 18, 19], from === to
-      ? `${layers[to]} reads from itself, so it waits for itself. Its count is ${dependencies[to]}.`
-      : `${layers[to]} reads from ${layers[from]}, so it must wait for it. Its count goes up to ${dependencies[to]}.`, { link });
+      ? `${layers[to]} reads from itself, so its position, ${to}, goes into its own set in graph. It waits for ${dependencies[to]} now.`
+      : `${layers[to]} reads from ${layers[from]}, so its position, ${to}, goes into ${layers[from]}'s set in graph. ${layers[to]} waits for ${dependencies[to]} now.`, { link, row: from, item: to });
   }
 
   layers.forEach((name, i) => {
@@ -62,17 +63,19 @@ function buildSteps({ layers, links }) {
     const others = pq.length > 1;
     const now = pq.shift();
     result.push(now);
-    add([34, 35, 36], others
+    const empty = graph[now].size === 0;
+    add(empty ? [34, 35, 36, 38] : [34, 35, 36], (others
       ? `${layers[now]} has the smallest position in the queue, so it was added first. Run it.`
-      : `${layers[now]} is the only layer in the queue. Run it.`, { here: now });
+      : `${layers[now]} is the only layer in the queue. Run it.`)
+      + (empty ? " Its set in graph is empty, so no other layer was waiting for it." : ""), { here: now, row: now });
     for (const next of [...graph[now]].sort((a, b) => a - b)) {
       dependencies[next] -= 1;
       used.push(keyOf(now, next));
       const ready = dependencies[next] === 0;
       if (ready) offer(next);
       add(ready ? [38, 39, 41, 42] : [38, 39, 41], ready
-        ? `${layers[now]} is done, so ${layers[next]} drops to 0. It is ready and joins the queue.`
-        : `${layers[now]} is done, so ${layers[next]} drops to ${dependencies[next]}. It still has to wait.`, { link: keyOf(now, next) });
+        ? `${layers[now]}'s set in graph has ${next}, which is ${layers[next]}. Its count drops to 0, so it is ready and joins the queue.`
+        : `${layers[now]}'s set in graph has ${next}, which is ${layers[next]}. Its count drops to ${dependencies[next]}, so it still has to wait.`, { link: keyOf(now, next), row: now, item: next });
     }
   }
 
@@ -191,6 +194,21 @@ function draw(step) {
     const state = key === step.link ? " is-now" : step.used.includes(key) ? " is-used" : step.read.includes(key) ? " is-read" : "";
     edge.setAttribute("class", "link" + state);
   });
+  byId("graph-sets").replaceChildren(...step.graph.map((set, i) => {
+    const row = chip(i);
+    row.classList.toggle("is-on", i === step.row);
+    const numbers = document.createElement("span");
+    numbers.append("{");
+    set.forEach((number, at) => {
+      const item = document.createElement("b");
+      item.textContent = number;
+      item.classList.toggle("is-on", i === step.row && number === step.item);
+      numbers.append(at ? ", " : "", item);
+    });
+    numbers.append("}");
+    row.append(numbers);
+    return row;
+  }));
   byId("queue").replaceChildren(...step.pq.map(chip));
   byId("result").replaceChildren(...layers.map((_, i) => {
     if (i < step.result.length) return chip(step.result[i]);
