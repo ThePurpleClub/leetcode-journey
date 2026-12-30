@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="../css/styles.css?v=clover">
-  <link rel="stylesheet" href="../css/explain.css?v=network">
+  <link rel="stylesheet" href="../css/explain.css?v=graph">
 </head>
 <body>
   <nav class="pill-nav" id="pill-nav" aria-label="Page">
@@ -84,6 +84,10 @@
           <defs><marker id="net-arrow" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="tip" d="M0 0L10 5L0 10z"/></marker><marker id="net-arrow-read" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="tip-read" d="M0 0L10 5L0 10z"/></marker><marker id="net-arrow-now" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="tip-now" d="M0 0L10 5L0 10z"/></marker></defs>
           <g id="scene"></g>
         </svg>
+        <div class="tray">
+          <p>Who waits for each layer <code>graph</code>, by position</p>
+          <ul class="graph-sets" id="graph-sets"></ul>
+        </div>
         <div class="tray">
           <p>Ready to run <code>pq</code>, smallest position first</p>
           <ul id="queue"></ul>
