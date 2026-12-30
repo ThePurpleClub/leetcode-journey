@@ -70,6 +70,10 @@
 .explain-ask { max-width: 68ch; margin: 10px 0 22px; }
 
 .explain-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.explain-grid.is-stacked { grid-template-columns: minmax(0, 1fr); }
+.is-stacked .explain-card > p { max-width: 75ch; }
+.is-stacked h2 { scroll-margin-top: 90px; }
+.is-stacked .own { margin: 22px 0 0; }
 .explain-card { min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
 .explain-card h2 { font-size: 1.4rem; margin: 0 0 4px; letter-spacing: -0.02em; }
 .explain-card > p { margin: 0; }
@@ -243,6 +247,8 @@
 .network .is-done text { fill: var(--primary-ink); }
 .network .is-here rect { stroke: var(--isle-4); stroke-width: 5; }
 
+.run { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 32px; align-items: center; margin-top: 14px; }
+.run .network { margin: 0 auto 14px; }
 .tray { margin-bottom: 12px; }
 .tray p { margin: 0 0 6px; color: var(--muted); font-size: 0.88rem; }
 .tray code { color: var(--ink); font: 600 0.94em var(--mono); }
@@ -256,7 +262,7 @@
 .graph-sets span { margin-left: auto; white-space: pre; }
 .graph-sets b { padding: 1px 4px; border-radius: 5px; font-weight: 600; }
 .graph-sets b.is-on { background: var(--isle-4); color: var(--isle-ink); }
-.explain-card > .tray ~ .caption { min-height: 4.6em; }
+.explain-card > .run ~ .caption { min-height: 4.6em; }
 .tray ol .is-blank { border: 2px dashed var(--muted); background: none; opacity: 0.5; }
 
 .tray .is-dropped li:not(.is-blank) { border: 2px dashed var(--muted); background: none; color: var(--muted); text-decoration: line-through; }
@@ -299,6 +305,7 @@
 @media (max-width: 860px) {
   .explain-grid { grid-template-columns: minmax(0, 1fr); }
   .explain-card { padding: 18px; }
+  .run { grid-template-columns: minmax(0, 1fr); }
   #formula-stage:not([hidden]) ~ .caption { min-height: 9.4em; }
-  .explain-card > .tray ~ .caption { min-height: 7.7em; }
+  .explain-card > .run ~ .caption { min-height: 7.7em; }
 }

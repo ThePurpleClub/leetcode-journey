@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="../css/styles.css?v=clover">
-  <link rel="stylesheet" href="../css/explain.css?v=graph">
+  <link rel="stylesheet" href="../css/explain.css?v=first">
 </head>
 <body>
   <nav class="pill-nav" id="pill-nav" aria-label="Page">
@@ -57,9 +57,40 @@
     </div>
     <p class="explain-ask">A neural network is made of layers, and some layers read the output of others. Each link [source, target] means the source must run before the target. Return an order that runs every layer after all of its inputs. If several layers are ready, run the one that was added first. If no order works, return an empty list.</p>
 
-    <div class="explain-grid">
+    <div class="explain-grid is-stacked">
       <section class="explain-card" aria-labelledby="watch-title">
         <h2 id="watch-title">Watch it run</h2>
+        <p class="example" id="example"></p>
+        <div class="run">
+          <svg class="network" id="network" role="img" aria-label="Network of layers. The caption below describes each step.">
+            <defs><marker id="net-arrow" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="tip" d="M0 0L10 5L0 10z"/></marker><marker id="net-arrow-read" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="tip-read" d="M0 0L10 5L0 10z"/></marker><marker id="net-arrow-now" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="tip-now" d="M0 0L10 5L0 10z"/></marker></defs>
+            <g id="scene"></g>
+          </svg>
+          <div>
+            <div class="tray">
+              <p>Who waits for each layer <code>graph</code>, by position</p>
+              <ul class="graph-sets" id="graph-sets"></ul>
+            </div>
+            <div class="tray">
+              <p>Ready to run <code>pq</code>, smallest position first</p>
+              <ul id="queue"></ul>
+            </div>
+            <div class="tray">
+              <p>Run order <code>result</code></p>
+              <ol id="result"></ol>
+            </div>
+            <div class="values" id="values"></div>
+          </div>
+        </div>
+        <p class="caption" id="caption" aria-live="polite"></p>
+        <div class="controls">
+          <button type="button" id="prev" aria-label="Previous step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2L5 8l8 6zM3 2v12" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg></button>
+          <button type="button" class="play" id="play">Play</button>
+          <button type="button" id="next" aria-label="Next step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l8 6-8 6zM13 2v12" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg></button>
+          <input type="range" id="step" min="0" max="16" value="0" aria-label="Step">
+          <span class="count" id="count"></span>
+          <button type="button" id="speed" aria-label="Speed 1×. Change speed">1×</button>
+        </div>
         <form class="own" id="own" novalidate aria-labelledby="own-title">
           <b class="own-title" id="own-title">Try your own network</b>
           <p id="own-help">Write <b>a &gt; b</b> when b has to wait for a. Up to 6 layers and 10 links.</p>
@@ -79,33 +110,6 @@
             <button type="button" id="own-example">Back to the example</button>
           </div>
         </form>
-        <p class="example" id="example"></p>
-        <svg class="network" id="network" role="img" aria-label="Network of layers. The caption below describes each step.">
-          <defs><marker id="net-arrow" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="tip" d="M0 0L10 5L0 10z"/></marker><marker id="net-arrow-read" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="tip-read" d="M0 0L10 5L0 10z"/></marker><marker id="net-arrow-now" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="tip-now" d="M0 0L10 5L0 10z"/></marker></defs>
-          <g id="scene"></g>
-        </svg>
-        <div class="tray">
-          <p>Who waits for each layer <code>graph</code>, by position</p>
-          <ul class="graph-sets" id="graph-sets"></ul>
-        </div>
-        <div class="tray">
-          <p>Ready to run <code>pq</code>, smallest position first</p>
-          <ul id="queue"></ul>
-        </div>
-        <div class="tray">
-          <p>Run order <code>result</code></p>
-          <ol id="result"></ol>
-        </div>
-        <div class="values" id="values"></div>
-        <p class="caption" id="caption" aria-live="polite"></p>
-        <div class="controls">
-          <button type="button" id="prev" aria-label="Previous step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2L5 8l8 6zM3 2v12" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg></button>
-          <button type="button" class="play" id="play">Play</button>
-          <button type="button" id="next" aria-label="Next step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l8 6-8 6zM13 2v12" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg></button>
-          <input type="range" id="step" min="0" max="16" value="0" aria-label="Step">
-          <span class="count" id="count"></span>
-          <button type="button" id="speed" aria-label="Speed 1×. Change speed">1×</button>
-        </div>
       </section>
 
       <section class="explain-card" aria-labelledby="answer-title">
@@ -113,7 +117,7 @@
         <p>Count how many inputs each layer is still waiting for. A layer with 0 is ready to run. Run it, then take 1 off the count of every layer that reads from it. Any layer that drops to 0 is now ready too. This is called a topological sort.</p>
         <p style="margin-top: 10px">For example, the layers are head_b, head_a, embed, merge and norm, added in that order. Both heads read from embed, and merge reads from both heads. At the start, embed and norm are ready, and embed was added first, so it runs. Now both heads are ready, and they were added before norm, so head_b and head_a run. Then merge runs, and norm is last.</p>
         <p style="margin-top: 10px">The priority queue holds positions in the list, so it always gives back the ready layer that was added first. If layers wait on each other in a loop, their counts never reach 0. The result comes out too short, and the code returns an empty list.</p>
-        <pre class="code code-tall" tabindex="0" aria-label="Java solution"><code id="code"><span class="line">class Solution {
+        <pre class="code" tabindex="0" aria-label="Java solution"><code id="code"><span class="line">class Solution {
 </span><span class="line">    public List&lt;String&gt; executionOrder(List&lt;String&gt; layers, List&lt;List&lt;String&gt;&gt; outputs) {
 </span><span class="line">        int number_of_layers = layers.size();
 </span><span class="line">        Map&lt;String, Integer&gt; map = new HashMap&lt;&gt;();  <span class="note">// layer name to its position</span>
@@ -147,10 +151,10 @@
 </span><span class="line">        List&lt;String&gt; result = new ArrayList&lt;&gt;();
 </span><span class="line">
 </span><span class="line">        while (!pq.isEmpty()) {
-</span><span class="line">            int zeroDegree = pq.poll();
-</span><span class="line">            result.add(layers.get(zeroDegree));
+</span><span class="line">            int root = pq.poll();
+</span><span class="line">            result.add(layers.get(root));
 </span><span class="line">
-</span><span class="line">            for (int c : graph.get(zeroDegree)) {
+</span><span class="line">            for (int c : graph.get(root)) {
 </span><span class="line">                dependencies[c]--;  <span class="note">// one less input to wait for</span>
 </span><span class="line">
 </span><span class="line">                if (dependencies[c] == 0) {
@@ -176,6 +180,6 @@
       </section>
     </div>
   </main>
-  <script type="module" src="../js/explain-network-layer-execution-order.js"></script>
+  <script type="module" src="../js/explain-network-layer-execution-order.js?v=first"></script>
 </body>
 </html>
