@@ -233,6 +233,10 @@ const load = mountInput({
     byId("own-layers").value = entry.layers;
     byId("own-links").value = entry.links;
   },
-  run: (input, play) => showSteps(setScene(input), play),
+  run: (input, play) => {
+    showSteps(setScene(input), play);
+    // The box sits below the picture, so bring the picture back into view.
+    if (play) byId("watch-title").scrollIntoView({ block: "nearest" });
+  },
 });
 byId("own-loop").addEventListener("click", () => load(LOOP, true));
