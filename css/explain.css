@@ -147,6 +147,13 @@
 .bit-box.is-full { border: 3px solid transparent; background: var(--bit-bg); }
 .bit-box.is-full.is-picked { border-color: var(--ink); }
 
+.run .bits { width: 100%; margin: 0 auto 14px; }
+.run .bit-sum { align-content: center; }
+#moves li { font-variant-ligatures: none; }
+.n-path li { min-width: 48px; text-align: center; }
+.tray .n-path li { background: var(--next-bg); color: var(--ink); }
+.tray .n-path li:last-child { background: var(--primary-bg); color: var(--primary-ink); }
+
 .graph { display: block; width: 100%; margin: 14px auto 10px; }
 .graph .edge { fill: none; stroke: var(--muted); stroke-width: 3; marker-end: url(#arrow); }
 .graph .head { fill: var(--muted); }
