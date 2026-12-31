@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fbf7f2">
   <title>#2571 Minimum Operations to Reduce an Integer to 0 · DSA Journey</title>
-  <meta name="description" content="Minimum Operations to Reduce an Integer to 0 explained: a step-by-step animation on the bits of n and a Java solution, in plain words.">
+  <meta name="description" content="Minimum Operations to Reduce an Integer to 0 explained: a table that fills in step by step and a Java solution, in plain words.">
   <link rel="canonical" href="https://thepurpleclub.github.io/leetcode-journey/problems/2571.html">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <script>
@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="../css/styles.css?v=clover">
-  <link rel="stylesheet" href="../css/explain.css?v=2571">
+  <link rel="stylesheet" href="../css/explain.css?v=trace">
 </head>
 <body>
   <nav class="pill-nav" id="pill-nav" aria-label="Page">
@@ -57,39 +57,9 @@
     </div>
     <p class="explain-ask">You are given a positive number n. In one operation, you can add or subtract any power of 2, such as 1, 2, 4 or 8. Return the fewest operations it takes to reach 0.</p>
 
-    <div class="explain-grid is-stacked">
+    <div class="explain-grid">
       <section class="explain-card" aria-labelledby="watch-title">
         <h2 id="watch-title">Watch it run</h2>
-        <p class="example" id="example"></p>
-        <div class="run">
-          <div class="bits">
-            <div class="bit-row bit-row-n">
-              <p><b>n</b> written in binary</p>
-              <div class="bit-window"><div class="bit-strip" id="n-strip"></div></div>
-            </div>
-            <div class="bit-sum"><pre id="sum"></pre><p id="rule"></p></div>
-          </div>
-          <div>
-            <div class="tray">
-              <p>Every value of <code>n</code> so far</p>
-              <ol class="n-path" id="n-path"></ol>
-            </div>
-            <div class="tray">
-              <p>Operations counted by <code>count</code></p>
-              <ul id="moves"></ul>
-            </div>
-            <div class="values" id="values"></div>
-          </div>
-        </div>
-        <p class="caption" id="caption" aria-live="polite"></p>
-        <div class="controls">
-          <button type="button" id="prev" aria-label="Previous step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2L5 8l8 6zM3 2v12" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg></button>
-          <button type="button" class="play" id="play">Play</button>
-          <button type="button" id="next" aria-label="Next step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l8 6-8 6zM13 2v12" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg></button>
-          <input type="range" id="step" min="0" max="16" value="0" aria-label="Step">
-          <span class="count" id="count"></span>
-          <button type="button" id="speed" aria-label="Speed 1×. Change speed">1×</button>
-        </div>
         <form class="own" id="own" novalidate aria-label="Try your own number">
           <label class="own-title" for="own-input">Try your own number</label>
           <p id="own-help">Type a whole number from 1 to 255.</p>
@@ -103,27 +73,43 @@
             <button type="button" id="own-example">Back to the example</button>
           </div>
         </form>
+        <p class="example" id="example"></p>
+        <table class="trace" id="trace" aria-label="Each time around the loop">
+          <thead>
+            <tr><th scope="col"><code>n</code></th><th scope="col">In binary</th><th scope="col">Check</th><th scope="col">Change</th><th scope="col"><code>count</code></th></tr>
+          </thead>
+          <tbody id="trace-rows"></tbody>
+          <tfoot id="trace-end"><tr><th scope="row"><code id="end-n"></code></th><td colspan="3" id="end-text"></td><td id="end-count"></td></tr></tfoot>
+        </table>
+        <div class="values" id="values"></div>
+        <p class="caption" id="caption" aria-live="polite"></p>
+        <div class="controls">
+          <button type="button" id="prev" aria-label="Previous step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2L5 8l8 6zM3 2v12" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg></button>
+          <button type="button" class="play" id="play">Play</button>
+          <button type="button" id="next" aria-label="Next step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l8 6-8 6zM13 2v12" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg></button>
+          <input type="range" id="step" min="0" max="16" value="0" aria-label="Step">
+          <span class="count" id="count"></span>
+          <button type="button" id="speed" aria-label="Speed 1×. Change speed">1×</button>
+        </div>
       </section>
 
       <section class="explain-card" aria-labelledby="answer-title">
         <h2 id="answer-title">Answer</h2>
-        <p>Look at n in binary, and clear its 1s from right to left. If n ends in 0, there is nothing to clear, so halve it to move on to the next bit. If n ends in 01, subtract 1 to remove that lone 1. If n ends in 11, add 1, because the carry turns a whole run of 1s into a single 1.</p>
-        <p style="margin-top: 10px">For example, 39 is 100111. Adding 1 gives 40, which is 101000, so three 1s became one. Then subtract 8 to get 32, and subtract 32 to get 0. That is 3 operations.</p>
-        <p style="margin-top: 10px">Halving is not an operation, so it doesn't add to count. It only drops a 0 from the end. After halving 3 times, taking 1 from n is the same as taking 8 from the original number, and 8 is a power of 2. That is why the code only ever needs to add or subtract 1.</p>
+        <p>Clear the 1s of n in binary, from right to left. If n ends in 0, halve it, which is free. If it ends in 01, subtract 1. If it ends in 11, add 1, because the carry turns a run of 1s into a single 1.</p>
         <pre class="code" tabindex="0" aria-label="Java solution"><code id="code"><span class="line">class Solution {
 </span><span class="line">    public int minOperations(int n) {
 </span><span class="line">        int count = 0;
 </span><span class="line">
 </span><span class="line">        while (n &gt; 0) {
 </span><span class="line">            if (n % 2 == 0) {
-</span><span class="line">                n = n / 2;  <span class="note">// ends in 0: drop it, which is free</span>
+</span><span class="line">                n = n / 2;  <span class="note">// ends in 0, free</span>
 </span><span class="line">            } else {
 </span><span class="line">                if (n % 4 == 1) {
-</span><span class="line">                    n--;    <span class="note">// ends in 01: remove the lone 1</span>
+</span><span class="line">                    n--;    <span class="note">// ends in 01</span>
 </span><span class="line">                } else {
-</span><span class="line">                    n++;    <span class="note">// ends in 11: merge the 1s with a carry</span>
+</span><span class="line">                    n++;    <span class="note">// ends in 11</span>
 </span><span class="line">                }
-</span><span class="line">                count++;    <span class="note">// each + or - is one operation</span>
+</span><span class="line">                count++;    <span class="note">// one operation</span>
 </span><span class="line">            }
 </span><span class="line">        }
 </span><span class="line">
@@ -139,6 +125,6 @@
       </section>
     </div>
   </main>
-  <script type="module" src="../js/explain-2571.js?v=1"></script>
+  <script type="module" src="../js/explain-2571.js?v=trace"></script>
 </body>
 </html>
