@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbf7f2">
+  <title>#347 Top K Frequent Elements · DSA Journey</title>
+  <meta name="description" content="Top K Frequent Elements explained: a Java solution that counts each number, then keeps the k most frequent in a small heap, in plain words.">
+  <link rel="canonical" href="https://thepurpleclub.github.io/leetcode-journey/problems/347.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      var theme = "light";
+      try {
+        var stored = localStorage.getItem("journey-theme");
+        if (stored === "light" || stored === "dark") theme = stored;
+        else if (window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+      } catch (error) {}
+      document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.style.colorScheme = theme;
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute("content", theme === "dark" ? "#060f08" : "#fbf7f2");
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/styles.css?v=clover">
+  <link rel="stylesheet" href="../css/explain.css?v=clover">
+</head>
+<body>
+  <nav class="pill-nav" id="pill-nav" aria-label="Page">
+    <a href="../#overview">Overview</a>
+    <a href="../#journey">Journey</a>
+    <a href="../#problems">Problems</a>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15.2 3.1a8.7 8.7 0 1 0 5.7 14.7 7.2 7.2 0 0 1-5.7-14.7z" fill="currentColor"/>
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.1" fill="currentColor"/>
+        <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/>
+        </g>
+      </svg>
+    </button>
+  </nav>
+
+  <main class="explain wrap">
+    <a class="back-link" href="../#problems">← All problems</a>
+    <div class="explain-title">
+      <h1>#347 Top K Frequent Elements</h1>
+      <span class="pill pill-medium">Medium</span>
+      <span class="pill pill-solved">Solved</span>
+      <a class="leetcode-link" href="https://leetcode.com/problems/top-k-frequent-elements/" target="_blank" rel="noopener noreferrer">Open on LeetCode</a>
+    </div>
+    <p class="explain-ask">You get a list of numbers and a number k. Return the k numbers that appear most often. They can be in any order.</p>
+
+    <div class="explain-grid" style="grid-template-columns: minmax(0, 820px)">
+      <section class="explain-card" aria-labelledby="answer-title">
+        <h2 id="answer-title">Answer</h2>
+        <p>First count how many times each number appears. Then put the numbers into a min heap ordered by those counts. A heap is a container that keeps one value ready on top, and here that is the least frequent number. Whenever the heap holds more than k numbers, remove the top one. The k most frequent numbers are what is left.</p>
+        <p style="margin-top: 10px">For example, take 1, 1, 1, 2, 2, 3 with k = 2. The counts are 3 for the number 1, 2 for the number 2, and 1 for the number 3. Add 1 and 2 to the heap, and it is full. Add 3, and now there is one too many, so the least frequent number, 3, is removed. The answer is 1 and 2. This code returns them as [2, 1], because the less frequent one leaves the heap first.</p>
+        <pre class="code" tabindex="0" aria-label="Java solution"><code id="code"><span class="line">class Solution {
+</span><span class="line">    public int[] topKFrequent(int[] nums, int k) {
+</span><span class="line">        <span class="note">// Each number and how many times it appears</span>
+</span><span class="line">        HashMap&lt;Integer, Integer&gt; hash = new HashMap&lt;&gt;();
+</span><span class="line">
+</span><span class="line">        <span class="note">// Min heap by count: the least frequent number is always on top</span>
+</span><span class="line">        PriorityQueue&lt;Integer&gt; pq = new PriorityQueue&lt;&gt;(
+</span><span class="line">            (n1, n2) -&gt; hash.get(n1) - hash.get(n2)
+</span><span class="line">        );
+</span><span class="line">        int[] result = new int[k];
+</span><span class="line">
+</span><span class="line">        <span class="note">// Count every number</span>
+</span><span class="line">        for (int i = 0; i &lt; nums.length; i++) {
+</span><span class="line">            hash.put(nums[i], hash.getOrDefault(nums[i], 0) + 1);
+</span><span class="line">        }
+</span><span class="line">
+</span><span class="line">        <span class="note">// Keep only the k most frequent numbers in the heap</span>
+</span><span class="line">        for (Integer h : hash.keySet()) {
+</span><span class="line">            pq.add(h);
+</span><span class="line">
+</span><span class="line">            if (pq.size() &gt; k) {
+</span><span class="line">                pq.poll();  <span class="note">// too many, so drop the least frequent</span>
+</span><span class="line">            }
+</span><span class="line">        }
+</span><span class="line">
+</span><span class="line">        <span class="note">// Move what is left into the answer</span>
+</span><span class="line">        int i = 0;
+</span><span class="line">        while (pq.size() &gt; 0) {
+</span><span class="line">            result[i++] = pq.poll();
+</span><span class="line">        }
+</span><span class="line">
+</span><span class="line">        return result;
+</span><span class="line">    }
+</span><span class="line">}
+</span></code></pre>
+        <dl class="cost">
+          <div><dt>Time complexity</dt><dd>O(N log K)</dd></div>
+          <div><dt>Space complexity</dt><dd>O(N)</dd></div>
+        </dl>
+        <p class="cost-key">N is how many numbers are in the list, and K is how many you need to return. Counting looks at each number once. The heap never holds more than K + 1 numbers, so adding or removing one takes O(log K) steps. The space is for the counts, which can reach N entries when every number is different.</p>
+      </section>
+    </div>
+  </main>
+  <script type="module">
+    import { initTheme } from "../js/theme.js";
+    initTheme();
+  </script>
+</body>
+</html>
