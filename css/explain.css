@@ -147,12 +147,18 @@
 .bit-box.is-full { border: 3px solid transparent; background: var(--bit-bg); }
 .bit-box.is-full.is-picked { border-color: var(--ink); }
 
-.run .bits { width: 100%; margin: 0 auto 14px; }
-.run .bit-sum { align-content: center; }
-#moves li { font-variant-ligatures: none; }
-.n-path li { min-width: 48px; text-align: center; }
-.tray .n-path li { background: var(--next-bg); color: var(--ink); }
-.tray .n-path li:last-child { background: var(--primary-bg); color: var(--primary-ink); }
+.trace { width: 100%; margin: 14px 0; border-collapse: collapse; font: 600 0.88rem/1.4 var(--mono); font-variant-ligatures: none; }
+.trace th, .trace td { height: 38px; padding: 5px 9px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.trace thead th { color: var(--muted); font: 600 0.88rem var(--sans); letter-spacing: 0; text-transform: none; }
+.trace thead code { color: var(--ink); font: 600 1em var(--mono); }
+.trace tbody th, .trace tfoot th { color: inherit; font: inherit; letter-spacing: 0; text-transform: none; }
+.trace tfoot code { font: inherit; }
+.trace tr > :last-child { text-align: right; }
+.trace tbody tr, .trace tfoot tr { transition: background 350ms; }
+.explain-card > .trace ~ .caption { min-height: 4.6em; }
+.trace .is-now { background: var(--nav-hover); box-shadow: inset 4px 0 var(--primary-bg); }
+.trace mark { padding: 2px 3px; border-radius: 5px; background: var(--fast-bg); color: var(--fast-ink); }
+.trace .is-counted { display: inline-block; min-width: 30px; padding: 2px 8px; border-radius: 8px; background: var(--primary-bg); color: var(--primary-ink); text-align: center; }
 
 .graph { display: block; width: 100%; margin: 14px auto 10px; }
 .graph .edge { fill: none; stroke: var(--muted); stroke-width: 3; marker-end: url(#arrow); }
@@ -309,6 +315,16 @@
 
 .explain-card > .cost-key { margin-top: 10px; color: var(--muted); font-size: 0.88rem; }
 
+@media (max-width: 1000px) {
+  .trace th, .trace td { padding: 5px; }
+}
+@media (max-width: 560px) {
+  .explain-card > .trace ~ .caption { min-height: 6.2em; }
+  .trace { font-size: 0.7rem; }
+  .trace thead th { font-size: 0.75rem; }
+  .trace th, .trace td { padding: 5px 3px; }
+  .trace tr > :first-child { padding-left: 8px; }
+}
 @media (max-width: 860px) {
   .explain-grid { grid-template-columns: minmax(0, 1fr); }
   .explain-card { padding: 18px; }
