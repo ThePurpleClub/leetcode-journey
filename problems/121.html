@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbf7f2">
+  <title>#121 Best Time to Buy and Sell Stock · DSA Journey</title>
+  <meta name="description" content="Best Time to Buy and Sell Stock explained: a Java solution that remembers the lowest price so far and the best profit, in plain words.">
+  <link rel="canonical" href="https://thepurpleclub.github.io/leetcode-journey/problems/121.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      var theme = "light";
+      try {
+        var stored = localStorage.getItem("journey-theme");
+        if (stored === "light" || stored === "dark") theme = stored;
+        else if (window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+      } catch (error) {}
+      document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.style.colorScheme = theme;
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute("content", theme === "dark" ? "#060f08" : "#fbf7f2");
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/styles.css?v=clover">
+  <link rel="stylesheet" href="../css/explain.css?v=clover">
+</head>
+<body>
+  <nav class="pill-nav" id="pill-nav" aria-label="Page">
+    <a href="../#overview">Overview</a>
+    <a href="../#journey">Journey</a>
+    <a href="../#problems">Problems</a>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15.2 3.1a8.7 8.7 0 1 0 5.7 14.7 7.2 7.2 0 0 1-5.7-14.7z" fill="currentColor"/>
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.1" fill="currentColor"/>
+        <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/>
+        </g>
+      </svg>
+    </button>
+  </nav>
+
+  <main class="explain wrap">
+    <a class="back-link" href="../#problems">← All problems</a>
+    <div class="explain-title">
+      <h1>#121 Best Time to Buy and Sell Stock</h1>
+      <span class="pill pill-easy">Easy</span>
+      <span class="pill pill-solved">Solved</span>
+      <a class="leetcode-link" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" target="_blank" rel="noopener noreferrer">Open on LeetCode</a>
+    </div>
+    <p class="explain-ask">You get a stock's price for each day. Pick one day to buy and a later day to sell. Return the biggest profit you can make, or 0 if you can't make any.</p>
+
+    <div class="explain-grid" style="grid-template-columns: minmax(0, 820px)">
+      <section class="explain-card" aria-labelledby="answer-title">
+        <h2 id="answer-title">Answer</h2>
+        <p>Go through the prices one day at a time and remember the lowest price so far. That is the best day to have bought. For each day, work out the profit from selling at today's price, and keep the biggest profit seen. In this code, <code>minPrice</code> is the lowest price, and <code>maxPrice</code> holds the best profit, not a price.</p>
+        <p style="margin-top: 10px">For example, take 7, 1, 5, 3, 6, 4. The lowest price becomes 1 on day 2. Selling on day 3 makes 5 − 1 = 4, and selling on day 5 makes 6 − 1 = 5. No other day does better, so the answer is 5. If the price only falls, each day is the new lowest price, so the profit is always 0.</p>
+        <pre class="code" tabindex="0" aria-label="Java solution"><code id="code"><span class="line">class Solution {
+</span><span class="line">    public int maxProfit(int[] prices) {
+</span><span class="line">        int minPrice = Integer.MAX_VALUE;  <span class="note">// lowest price so far</span>
+</span><span class="line">        int maxPrice = Integer.MIN_VALUE;  <span class="note">// best profit so far</span>
+</span><span class="line">
+</span><span class="line">        for (int price : prices) {
+</span><span class="line">            <span class="note">// A new lowest price is a better day to buy</span>
+</span><span class="line">            if (price &lt; minPrice) {
+</span><span class="line">                minPrice = price;
+</span><span class="line">            }
+</span><span class="line">
+</span><span class="line">            <span class="note">// Profit from selling today, kept if it beats the best so far</span>
+</span><span class="line">            maxPrice = Math.max(price - minPrice, maxPrice);
+</span><span class="line">        }
+</span><span class="line">
+</span><span class="line">        return maxPrice;
+</span><span class="line">    }
+</span><span class="line">}
+</span></code></pre>
+        <dl class="cost">
+          <div><dt>Time complexity</dt><dd>O(N)</dd></div>
+          <div><dt>Space complexity</dt><dd>O(1)</dd></div>
+        </dl>
+        <p class="cost-key">N is how many prices are in the list. The loop looks at each price once. The space stays the same however long the list is, because the code only keeps two numbers.</p>
+      </section>
+    </div>
+  </main>
+  <script type="module">
+    import { initTheme } from "../js/theme.js";
+    initTheme();
+  </script>
+</body>
+</html>
