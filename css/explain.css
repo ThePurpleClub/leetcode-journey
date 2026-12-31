@@ -323,7 +323,8 @@
   .trace { font-size: 0.7rem; }
   .trace thead th { font-size: 0.75rem; }
   .trace th, .trace td { padding: 5px 3px; }
-  .trace tr > :first-child { padding-left: 8px; }
+  .trace tr > :first-child { padding-left: 6px; }
+  .trace .is-counted { min-width: 24px; }
 }
 @media (max-width: 860px) {
   .explain-grid { grid-template-columns: minmax(0, 1fr); }
