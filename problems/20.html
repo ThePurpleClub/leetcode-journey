@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbf7f2">
+  <title>#20 Valid Parentheses · DSA Journey</title>
+  <meta name="description" content="Valid Parentheses explained step by step: an animated Java solution that saves opening brackets on a stack and matches each closing one.">
+  <link rel="canonical" href="https://thepurpleclub.github.io/leetcode-journey/problems/20.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      var theme = "light";
+      try {
+        var stored = localStorage.getItem("journey-theme");
+        if (stored === "light" || stored === "dark") theme = stored;
+        else if (window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+      } catch (error) {}
+      document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.style.colorScheme = theme;
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute("content", theme === "dark" ? "#060f08" : "#fbf7f2");
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/styles.css?v=clover">
+  <link rel="stylesheet" href="../css/explain.css?v=brackets">
+</head>
+<body>
+  <nav class="pill-nav" id="pill-nav" aria-label="Page">
+    <a href="../#overview">Overview</a>
+    <a href="../#journey">Journey</a>
+    <a href="../#problems">Problems</a>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15.2 3.1a8.7 8.7 0 1 0 5.7 14.7 7.2 7.2 0 0 1-5.7-14.7z" fill="currentColor"/>
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.1" fill="currentColor"/>
+        <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/>
+        </g>
+      </svg>
+    </button>
+  </nav>
+
+  <main class="explain wrap">
+    <a class="back-link" href="../#problems">← All problems</a>
+    <div class="explain-title">
+      <h1>#20 Valid Parentheses</h1>
+      <span class="pill pill-easy">Easy</span>
+      <span class="pill pill-solved">Solved</span>
+      <a class="leetcode-link" href="https://leetcode.com/problems/valid-parentheses/" target="_blank" rel="noopener noreferrer">Open on LeetCode</a>
+    </div>
+    <p class="explain-ask">You get a string made only of the brackets ( ) [ ] { }. Return true if every opening bracket is closed by the same type of bracket, in the right order. Otherwise return false.</p>
+
+    <div class="explain-grid">
+      <section class="explain-card" aria-labelledby="watch-title">
+        <h2 id="watch-title">Watch it run</h2>
+        <form class="own" id="own" novalidate aria-label="Try your own brackets">
+          <label class="own-title" for="own-input">Try your own brackets</label>
+          <p id="own-help">Type 1 to 10 brackets, using ( ) [ ] { }.</p>
+          <div class="own-row">
+            <input id="own-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="{[]()}" aria-describedby="own-help own-error">
+            <button type="submit">Run</button>
+          </div>
+          <div id="own-error" role="alert"></div>
+          <div class="own-more">
+            <button type="button" data-case="([)]">Wrong order ([)]</button>
+            <button type="button" data-case="())">Extra closing ())</button>
+            <button type="button" data-case="(()">Left open (()</button>
+          </div>
+          <div class="own-more">
+            <button type="button" id="own-random">Pick brackets for me</button>
+            <button type="button" id="own-example">Back to the example</button>
+          </div>
+        </form>
+        <p class="example" id="example"></p>
+        <ol class="brackets" id="brackets" aria-label="The string s"></ol>
+        <div class="bracket-run">
+          <div>
+            <p><code>stack</code>, newest on top</p>
+            <ol class="bracket-stack" id="stack" aria-label="The stack, top first"></ol>
+          </div>
+          <div>
+            <p><code>hash</code>, closing → opening</p>
+            <ul class="bracket-pairs" id="pairs">
+              <li data-key=")">) → (</li>
+              <li data-key="]">] → [</li>
+              <li data-key="}">} → {</li>
+            </ul>
+          </div>
+        </div>
+        <div class="values" id="values"></div>
+        <p class="caption" id="caption" aria-live="polite"></p>
+        <div class="controls">
+          <button type="button" id="prev" aria-label="Previous step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2L5 8l8 6zM3 2v12" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg></button>
+          <button type="button" class="play" id="play">Play</button>
+          <button type="button" id="next" aria-label="Next step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l8 6-8 6zM13 2v12" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg></button>
+          <input type="range" id="step" min="0" max="16" value="0" aria-label="Step">
+          <span class="count" id="count"></span>
+          <button type="button" id="speed" aria-label="Speed 1×. Change speed">1×</button>
+        </div>
+      </section>
+
+      <section class="explain-card" aria-labelledby="answer-title">
+        <h2 id="answer-title">Answer</h2>
+        <p>The last bracket opened must be the first one closed. So save each opening bracket on a stack, which is a pile where you only add or remove at the top. For each closing bracket, take the top one off and check that it is the partner. If it isn't, or the stack is empty, return false. At the end, the stack must be empty.</p>
+        <pre class="code" tabindex="0" aria-label="Java solution"><code id="code"><span class="line">class Solution {
+</span><span class="line">    public boolean isValid(String s) {
+</span><span class="line">        HashMap&lt;Character, Character&gt; hash = new HashMap&lt;&gt;();
+</span><span class="line">        Stack&lt;Character&gt; stack = new Stack&lt;&gt;();
+</span><span class="line">
+</span><span class="line">        <span class="note">// Each closing bracket and its opening partner</span>
+</span><span class="line">        hash.put(')', '(');
+</span><span class="line">        hash.put(']', '[');
+</span><span class="line">        hash.put('}', '{');
+</span><span class="line">
+</span><span class="line">        for (int i = 0; i &lt; s.length(); i++) {
+</span><span class="line">            char c = s.charAt(i);
+</span><span class="line">
+</span><span class="line">            if (hash.containsValue(c)) {
+</span><span class="line">                stack.push(c);  <span class="note">// opening, so save it</span>
+</span><span class="line">            } else if (hash.containsKey(c)) {
+</span><span class="line">                <span class="note">// closing, so check the top</span>
+</span><span class="line">                if (stack.isEmpty()
+</span><span class="line">                    || hash.get(c) != stack.pop()) {
+</span><span class="line">                    return false;
+</span><span class="line">                }
+</span><span class="line">            }
+</span><span class="line">        }
+</span><span class="line">
+</span><span class="line">        return stack.isEmpty();  <span class="note">// all closed?</span>
+</span><span class="line">    }
+</span><span class="line">}
+</span></code></pre>
+        <dl class="cost">
+          <div><dt>Time complexity</dt><dd>O(N)</dd></div>
+          <div><dt>Space complexity</dt><dd>O(N)</dd></div>
+        </dl>
+        <p class="cost-key">N is how many brackets are in the string. The loop looks at each one once, and adding to or removing from the top of the stack is a single step. If every bracket is an opening one, the stack holds all N of them. The hash map always has just three pairs.</p>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="../js/explain-20.js?v=brackets"></script>
+</body>
+</html>
