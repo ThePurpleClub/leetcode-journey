@@ -160,6 +160,31 @@
 .trace mark { padding: 2px 3px; border-radius: 5px; background: var(--fast-bg); color: var(--fast-ink); }
 .trace .is-counted { display: inline-block; min-width: 30px; padding: 2px 8px; border-radius: 8px; background: var(--primary-bg); color: var(--primary-ink); text-align: center; }
 
+.example:has(+ .brackets) { font-family: var(--mono); font-variant-ligatures: none; }
+.brackets { display: flex; gap: 6px; margin: 14px 0; padding: 0; list-style: none; }
+.brackets li { flex: 0 1 56px; min-width: 0; text-align: center; }
+.brackets b, .bracket-stack li { display: grid; place-items: center; border: 3px solid transparent; border-radius: 10px; background: var(--next-bg); font: 600 1.3rem var(--mono); font-variant-ligatures: none; }
+.brackets b { height: 50px; transition: background 350ms, color 350ms, border-color 350ms; }
+.brackets small { color: var(--muted); font: 600 0.8rem var(--mono); }
+.brackets .is-open b, .bracket-stack li { background: var(--fast-bg); color: var(--fast-ink); }
+.brackets .is-matched b { background: var(--primary-bg); color: var(--primary-ink); }
+.brackets .is-wrong b { background: var(--problem-bg); color: var(--problem-ink); }
+.brackets .is-here b { border-color: var(--ink); }
+.brackets .is-here small { color: var(--ink); }
+.bracket-run { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 14px; }
+.bracket-run p { margin: 0 0 6px; color: var(--muted); font-size: 0.88rem; }
+.bracket-run code { color: var(--ink); font: 600 0.94em var(--mono); }
+.bracket-run ol, .bracket-run ul { margin: 0; padding: 0; list-style: none; }
+.bracket-run .bracket-stack { padding: 6px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; box-sizing: content-box; max-width: 150px; height: calc(var(--deepest) * 44px - 4px); border: 3px solid var(--muted); border-top: 0; border-radius: 0 0 14px 14px; }
+.bracket-stack li { box-sizing: border-box; flex: 0 0 40px; }
+.bracket-stack .is-top { border-color: var(--ink); }
+.bracket-stack .is-new { animation: bracket-drop 350ms ease-out; }
+.bracket-stack .is-blank { background: none; color: var(--muted); font: 600 0.88rem var(--sans); }
+@keyframes bracket-drop { from { transform: translateY(-28px); opacity: 0; } }
+.bracket-pairs li { height: 40px; margin-bottom: 4px; padding: 0 12px; border: 3px solid transparent; border-radius: 10px; background: var(--next-bg); font: 600 1.06rem/34px var(--mono); font-variant-ligatures: none; transition: border-color 350ms; }
+.bracket-pairs .is-read { border-color: var(--ink); }
+.bracket-run ~ .values { min-height: 74px; align-content: flex-start; }
+
 .graph { display: block; width: 100%; margin: 14px auto 10px; }
 .graph .edge { fill: none; stroke: var(--muted); stroke-width: 3; marker-end: url(#arrow); }
 .graph .head { fill: var(--muted); }
